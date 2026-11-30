@@ -41,6 +41,7 @@ struct params
 	int manual_prefault;
 	int mmap_flags;
 	int use_starpu_malloc;
+	int use_gpu_malloc;
 };
 
 static struct params params;
@@ -52,6 +53,9 @@ static void usage(void)
 	printf("Options:\n");
 	printf("      --alloc-only         measure the cost of the memory allocation alone,\n");
 	printf("                           without the memory pinning\n");
+	printf("      --gpu-malloc         use `gpuMalloc' (\"gpu\" being either \"cuda\" or \"hip\")\n");
+	printf("                           for allocating memory, incompatible with\n");
+	printf("                           --alloc-only, --huge-pages, and --pin-only\n");
 	printf("  -h, --help               print this message\n");
 	printf("      --huge-pages         use 2MB pages (aka huge pages) rather than\n");
 	printf("                           default 4KB pages\n");
@@ -80,6 +84,11 @@ static void parse_args(int argc, char **argv)
 		if (strcmp(argv[i], "--alloc-only") == 0)
 		{
 			params.alloc_only = 1;
+			i += 1;
+		}
+		else if (strcmp(argv[i], "--gpu-malloc") == 0)
+		{
+			params.use_gpu_malloc = 1;
 			i += 1;
 		}
 		else if ((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0))
@@ -227,11 +236,54 @@ static void bench_size_index_starpu_malloc(size_t size, int index)
 	STARPU_ASSERT(ret == 0);
 }
 
+/* Implementation of bench_size_index using gpuMalloc (i.e. cudaMalloc or
+   hipMalloc). */
+static void bench_size_index_gpu_malloc(size_t size, int index)
+{
+	struct timespec t0;
+	struct timespec t1;
+	double dt;
+	void *ptr;
+
+	_starpu_clock_gettime(&t0);
+
+#if defined(STARPU_USE_CUDA)
+	cudaError_t cuda_ret;
+	cuda_ret = cudaMalloc(&ptr, size);
+	STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
+#elif defined(STARPU_USE_HIP)
+	hipError_t hip_ret;
+	hip_ret = hipMalloc(&ptr, size);
+	STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
+#else
+	STARPU_ABORT_MSG("StarPU was built without CUDA or HIP");
+#endif
+
+	if (params.manual_prefault)
+		prefault(ptr, size);
+
+	_starpu_clock_gettime(&t1);
+
+	dt = starpu_timing_timespec_delay_us(&t0, &t1);
+
+	printf("%d\t%zu\t%.2e\n", index, size, dt);
+
+#if defined(STARPU_USE_CUDA)
+	cuda_ret = cudaFree(ptr);
+	STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
+#elif defined(STARPU_USE_HIP)
+	hip_ret = hipFree(ptr);
+	STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
+#endif
+}
+
 /* Perform one iteration of the benchmark. */
 static void bench_size_index(size_t size, int index)
 {
 	if (params.use_starpu_malloc)
 		bench_size_index_starpu_malloc(size, index);
+	else if (params.use_gpu_malloc)
+		bench_size_index_gpu_malloc(size, index);
 	else
 		bench_size_index_starpu_memory_pin(size, index);
 }
@@ -267,12 +319,12 @@ int main(int argc, char **argv)
 		exit(EXIT_FAILURE);
 	}
 
-	if (params.use_starpu_malloc)
+	if (params.use_starpu_malloc || params.use_gpu_malloc)
 	{
 		if (params.alloc_only || params.huge_pages || params.pin_only)
 		{
 			fprintf(stderr,
-				"%s: error: option incompatible with --starpu-malloc was given\n",
+				"%s: error: --gpu-malloc and --starpu-malloc options are incompatible with --alloc-only, --huge-pages, and --pin-only\n",
 				argv[0]);
 			exit(EXIT_FAILURE);
 		}
