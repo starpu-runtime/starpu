@@ -168,10 +168,10 @@ static int _starpu_malloc_should_pin(int flags)
 		{
 			return 1;
 		}
-		if (_starpu_can_submit_sycl_task())
-		{
-			return 1;
-		}
+//		if (_starpu_can_submit_sycl_task())
+//		{
+//			return 1;
+//		}
 //		if (_starpu_can_submit_opencl_task())
 //			return 1;
 	}
