@@ -1240,6 +1240,31 @@ static int darts_push_task(struct starpu_sched_component *component, struct star
 			}
 		}
 	}
+
+	int32_t where = 0;
+	for (j = 0; j < _nb_gpus; j++)
+	{
+		struct starpu_sched_component *to = component->children[j];
+		STARPU_ASSERT(STARPU_SCHED_COMPONENT_IS_HOMOGENEOUS(to));
+		unsigned workerid = starpu_bitmap_first(&to->workers_in_ctx);
+
+		if (starpu_worker_can_execute_task_first_impl(workerid, task, NULL))
+		{
+			int32_t this_where = STARPU_WORKER_TO_MASK(starpu_worker_get_type(workerid));
+
+			if (where && this_where != where)
+			{
+				static int raised = 0;
+				if (!raised)
+				{
+					_STARPU_DISP("Warning: task %s can execute on different architectures, while darts does not support heterogeneous balancing\n", starpu_task_get_name(task));
+					raised = 1;
+				}
+			} else
+				where = this_where;
+		}
+	}
+
 	for (j = 0; j < _nb_gpus; j++)
 	{
 		int gpu_looked_at;
@@ -1261,7 +1286,6 @@ static int darts_push_task(struct starpu_sched_component *component, struct star
 		}
 
 		struct starpu_sched_component *to = component->children[gpu_looked_at];
-		STARPU_ASSERT(STARPU_SCHED_COMPONENT_IS_HOMOGENEOUS(to));
 		unsigned workerid = starpu_bitmap_first(&to->workers_in_ctx);
 
 		if (is_my_task_free(gpu_looked_at, task) && starpu_worker_can_execute_task_first_impl(workerid, task, NULL))
