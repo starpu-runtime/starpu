@@ -40,7 +40,7 @@ struct params
 	int huge_pages;
 	int manual_prefault;
 	int mmap_flags;
-	int starpu_malloc;
+	int use_starpu_malloc;
 };
 
 static struct params params;
@@ -128,7 +128,7 @@ static void parse_args(int argc, char **argv)
 		}
 		else if (strcmp(argv[i], "--starpu-malloc") == 0)
 		{
-			params.starpu_malloc = 1;
+			params.use_starpu_malloc = 1;
 			i += 1;
 		}
 		else if (strcmp(argv[i], "--version") == 0)
@@ -230,7 +230,7 @@ static void bench_size_index_starpu_malloc(size_t size, int index)
 /* Perform one iteration of the benchmark. */
 static void bench_size_index(size_t size, int index)
 {
-	if (params.starpu_malloc)
+	if (params.use_starpu_malloc)
 		bench_size_index_starpu_malloc(size, index);
 	else
 		bench_size_index_starpu_memory_pin(size, index);
@@ -267,7 +267,7 @@ int main(int argc, char **argv)
 		exit(EXIT_FAILURE);
 	}
 
-	if (params.starpu_malloc)
+	if (params.use_starpu_malloc)
 	{
 		if (params.alloc_only || params.huge_pages || params.pin_only)
 		{
