@@ -67,7 +67,7 @@ static void usage(void)
 	printf("      --size-min    SIZE   set minimum size to SIZE (default %zu)\n", params.size_min);
 	printf("      --size-inc    SIZE   set size increment to SIZE (default %zu)\n", params.size_inc);
 	printf("      --size-max    SIZE   set maximum size to SIZE (default %zu)\n", params.size_max);
-	printf("      --starpu_malloc      use the `starpu_malloc' function for allocating (and pinning\n");
+	printf("      --starpu-malloc      use the `starpu_malloc' function for allocating (and pinning\n");
 	printf("                           if any GPU worker is available) memory, incompatible with\n");
 	printf("                           --alloc-only, --huge-pages, and --pin-only\n");
 	printf("      --version            print version\n");
@@ -165,8 +165,70 @@ static void prefault(void *_ptr, size_t size)
 		*i = '\0';
 }
 
-/* Implementation of bench_size_index using mmap(2) and starpu_memory pin. */
-static void bench_size_index_starpu_memory_pin(size_t size, int index)
+/* Allocate a buffer of size SIZE according to the memory allocation parameters
+   given to the program, in particular, this function may perform manual
+   prefaulting. Immediately abort if any error occur. */
+static void *buffer_alloc(size_t size)
+{
+	void *ptr;
+	if (params.use_starpu_malloc)
+	{
+		int ret = starpu_malloc(&ptr, size);
+		STARPU_ASSERT(ret == 0);
+		if (params.manual_prefault)
+			prefault(ptr, size);
+	}
+	else if (params.use_gpu_malloc)
+	{
+#if defined(STARPU_USE_CUDA)
+		cudaError_t cuda_ret = cudaMalloc(&ptr, size);
+		STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
+#elif defined(STARPU_USE_HIP)
+		hipError_t hip_ret = hipMalloc(&ptr, size);
+		STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
+#else
+		STARPU_ABORT_MSG("StarPU was built without CUDA or HIP");
+#endif
+	}
+	else
+	{
+		ptr = mmap(NULL, size, PROT_READ | PROT_WRITE, params.mmap_flags, -1, 0);
+		STARPU_ASSERT(ptr != MAP_FAILED);
+		if (params.manual_prefault)
+			prefault(ptr, size);
+	}
+	return ptr;
+}
+
+/* Free a buffer allocated using buffer_alloc. */
+static void buffer_free(void *ptr, size_t size)
+{
+	if (params.use_starpu_malloc)
+	{
+		int ret = starpu_free_noflag(ptr, size);
+		STARPU_ASSERT(ret == 0);
+	}
+	else if (params.use_gpu_malloc)
+	{
+#if defined(STARPU_USE_CUDA)
+		cudaError_t cuda_ret = cudaFree(ptr);
+		STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
+#elif defined(STARPU_USE_HIP)
+		hipError_t hip_ret = hipFree(ptr);
+		STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
+#else
+		STARPU_ABORT_MSG("StarPU was built without CUDA or HIP");
+#endif
+	}
+	else
+	{
+		int ret = munmap(ptr, size);
+		STARPU_ASSERT(ret == 0);
+	}
+}
+
+/* Perform one iteration of the benchmark. */
+static void bench_size_index(size_t size, int index)
 {
 	struct timespec t0;
 	struct timespec t1;
@@ -174,27 +236,23 @@ static void bench_size_index_starpu_memory_pin(size_t size, int index)
 	int ret;
 	double dt;
 	void *ptr;
+	int do_pin = !(params.alloc_only || params.use_gpu_malloc || params.use_starpu_malloc);
 
 	_starpu_clock_gettime(&t0);
 
-	ptr = mmap(NULL,
-		   size,
-		   PROT_READ | PROT_WRITE,
-		   params.mmap_flags,
-		   -1,
-		   0);
-	STARPU_ASSERT(ptr != MAP_FAILED);
-	if (params.manual_prefault)
-		prefault(ptr, size);
+	ptr = buffer_alloc(size);
 
 	_starpu_clock_gettime(&t1);
 
-	ret = starpu_memory_pin(ptr, size);
+	if (do_pin)
+	{
+		ret = starpu_memory_pin(ptr, size);
+		STARPU_ASSERT(ret == 0);
+	}
 
 	_starpu_clock_gettime(&t2);
 
-	STARPU_ASSERT(ret == 0);
-	if (params.alloc_only)
+	if (!do_pin)
 		dt = starpu_timing_timespec_delay_us(&t0, &t1);
 	else if (params.pin_only)
 		dt = starpu_timing_timespec_delay_us(&t1, &t2);
@@ -203,89 +261,12 @@ static void bench_size_index_starpu_memory_pin(size_t size, int index)
 
 	printf("%d\t%zu\t%.2e\n", index, size, dt);
 
-	ret = starpu_memory_unpin(ptr, size);
-	STARPU_ASSERT(ret == 0);
-	ret = munmap(ptr, size);
-	STARPU_ASSERT(ret == 0);
-}
-
-/* Implementation of bench_size_index using starpu_malloc. */
-static void bench_size_index_starpu_malloc(size_t size, int index)
-{
-	struct timespec t0;
-	struct timespec t1;
-	int ret;
-	double dt;
-	void *ptr;
-
-	_starpu_clock_gettime(&t0);
-
-	ret = starpu_malloc(&ptr, size);
-	STARPU_ASSERT(ret == 0);
-
-	if (params.manual_prefault)
-		prefault(ptr, size);
-
-	_starpu_clock_gettime(&t1);
-
-	dt = starpu_timing_timespec_delay_us(&t0, &t1);
-
-	printf("%d\t%zu\t%.2e\n", index, size, dt);
-
-	ret = starpu_free_noflag(ptr, size);
-	STARPU_ASSERT(ret == 0);
-}
-
-/* Implementation of bench_size_index using gpuMalloc (i.e. cudaMalloc or
-   hipMalloc). */
-static void bench_size_index_gpu_malloc(size_t size, int index)
-{
-	struct timespec t0;
-	struct timespec t1;
-	double dt;
-	void *ptr;
-
-	_starpu_clock_gettime(&t0);
-
-#if defined(STARPU_USE_CUDA)
-	cudaError_t cuda_ret;
-	cuda_ret = cudaMalloc(&ptr, size);
-	STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
-#elif defined(STARPU_USE_HIP)
-	hipError_t hip_ret;
-	hip_ret = hipMalloc(&ptr, size);
-	STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
-#else
-	STARPU_ABORT_MSG("StarPU was built without CUDA or HIP");
-#endif
-
-	if (params.manual_prefault)
-		prefault(ptr, size);
-
-	_starpu_clock_gettime(&t1);
-
-	dt = starpu_timing_timespec_delay_us(&t0, &t1);
-
-	printf("%d\t%zu\t%.2e\n", index, size, dt);
-
-#if defined(STARPU_USE_CUDA)
-	cuda_ret = cudaFree(ptr);
-	STARPU_ASSERT_MSG(cuda_ret == cudaSuccess, "CUDA error: %s", cudaGetErrorString(cuda_ret));
-#elif defined(STARPU_USE_HIP)
-	hip_ret = hipFree(ptr);
-	STARPU_ASSERT_MSG(hip_ret == hipSuccess, "HIP error: %s", hipGetErrorString(hip_ret));
-#endif
-}
-
-/* Perform one iteration of the benchmark. */
-static void bench_size_index(size_t size, int index)
-{
-	if (params.use_starpu_malloc)
-		bench_size_index_starpu_malloc(size, index);
-	else if (params.use_gpu_malloc)
-		bench_size_index_gpu_malloc(size, index);
-	else
-		bench_size_index_starpu_memory_pin(size, index);
+	if (do_pin)
+	{
+		ret = starpu_memory_unpin(ptr, size);
+		STARPU_ASSERT(ret == 0);
+	}
+	buffer_free(ptr, size);
 }
 
 int main(int argc, char **argv)
