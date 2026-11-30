@@ -1188,11 +1188,9 @@ int starpu_prefetch_task_cancel_for(struct starpu_task *task, int workerid)
 			/* Note: the replicate might still have been evicted in between, thus not 100% sure
 			 * that our prefetch request is still recorded here.  */
 			_starpu_spin_lock(&handle->header_lock);
-			if (prefetch_replicate->nb_tasks_prefetch > 0)
-			{
-				prefetch_replicate->nb_tasks_prefetch--;
-				descrs[index].prefetch_node = -1;
-			}
+			STARPU_ASSERT (prefetch_replicate->nb_tasks_prefetch > 0);
+			prefetch_replicate->nb_tasks_prefetch--;
+			descrs[index].prefetch_node = -1;
 			_starpu_spin_unlock(&handle->header_lock);
 		}
 	}
@@ -1272,11 +1270,9 @@ int _starpu_fetch_task_input(struct starpu_task *worker_task, struct _starpu_job
 			/* The scheduler has changed its mind, we are going to another node than what was prefetched... Unreference it. */
 			/* Note: the replicate might still have been evicted in between, thus not 100% sure
 			 * that our prefetch request is still recorded here.  */
-			if (prefetch_replicate->nb_tasks_prefetch > 0)
-			{
-				prefetch_replicate->nb_tasks_prefetch--;
-				descrs[index].prefetch_node = -1;
-			}
+			STARPU_ASSERT(prefetch_replicate->nb_tasks_prefetch > 0);
+			prefetch_replicate->nb_tasks_prefetch--;
+			descrs[index].prefetch_node = -1;
 			_starpu_spin_unlock(&handle->header_lock);
 		}
 
@@ -1418,8 +1414,8 @@ void _starpu_fetch_task_input_tail(struct starpu_task *task, struct _starpu_job 
 			 * Now that we added a reference for the task, we can relieve that.  */
 			/* Note: the replicate might still have been evicted in between, thus not 100% sure
 			 * that our prefetch request is still recorded here.  */
-			if (prefetched_replicate->nb_tasks_prefetch > 0)
-				prefetched_replicate->nb_tasks_prefetch--;
+			STARPU_ASSERT(prefetched_replicate->nb_tasks_prefetch > 0);
+			prefetched_replicate->nb_tasks_prefetch--;
 		}
 
 		if (node < 0)
