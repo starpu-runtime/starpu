@@ -19,20 +19,45 @@
 
 #define N 10
 
+static double task_delay(int *tid, void *args)
+{
+	int wait;
+
+	starpu_codelet_unpack_args(args, tid, &wait);
+
+	if (wait)
+	{
+		return (10000 * (N-*tid));
+	}
+
+	return 0;
+}
+
 void setvalue_cpu(void *descr[], void *_args)
 {
 	int *x0 = (int *)STARPU_VARIABLE_GET_PTR(descr[0]);
-	int tid, delay;
+	int tid;
+	double delay;
 
-	starpu_codelet_unpack_args(_args, &tid, &delay);
-
+	delay = task_delay(&tid, _args);
 	if (delay)
-	{
-		usleep(10000 * (N-tid)); /* make sure tasks complete out-of-order */
-	}
+		usleep(delay); /* make sure tasks complete out-of-order */
 
 	*x0 = tid + 1;
 }
+
+static double cost_function(struct starpu_task *task, unsigned nimpl)
+{
+	int tid;
+	return task_delay(&tid, task->cl_arg);
+}
+
+static struct starpu_perfmodel model =
+{
+	.type = STARPU_COMMON,
+	.cost_function = cost_function,
+	.symbol = "cost",
+};
 
 struct starpu_codelet setvalue =
 {
