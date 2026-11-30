@@ -1260,7 +1260,8 @@ static int darts_push_task(struct starpu_sched_component *component, struct star
 					{
 						_STARPU_DISP("Warning: task %s can execute on different architectures, while darts does not support heterogeneous balancing\n", starpu_task_get_name(task));
 						raised = 1;
-					} else
+					}
+					else
 						where = this_where;
 				}
 			}
