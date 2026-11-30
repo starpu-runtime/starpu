@@ -253,6 +253,8 @@ int main(int argc, char **argv)
 	starpu_conf_init(&conf);
 	conf.ncpus = 1;
 	conf.ncuda = 1;
+	conf.nopencl = 0;
+	conf.nsycl = 0;
 	ret = starpu_init(&conf);
 	if (ret == -ENODEV) return 77; /* STARPU_TEST_SKIPPED */
 	STARPU_ASSERT(ret == 0);
