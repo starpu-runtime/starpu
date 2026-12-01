@@ -3126,7 +3126,8 @@ void _starpu_worker_refuse_task(struct _starpu_worker *worker, struct starpu_tas
 	}
 	worker->ntasks--;
 
-	starpu_prefetch_task_cancel_for(task, worker->workerid);
+	if (task->prefetched)
+		starpu_prefetch_task_cancel_for(task, worker->workerid);
 
 	int res = _starpu_push_task_to_workers(task);
 	STARPU_ASSERT_MSG(res == 0, "_starpu_push_task_to_workers() unexpectedly returned = %d\n", res);
