@@ -556,6 +556,8 @@ if !STARPU_HAVE_WINDOWS
 if !STARPU_HAVE_DARWIN
 dist_man1_MANS = \
 	starpu_malloc_bench.1
+
+starpu_malloc_bench_LDFLAGS =  $(STARPU_CUDA_LDFLAGS) $(STARPU_HIP_LDFLAGS)
 endif
 endif
 
