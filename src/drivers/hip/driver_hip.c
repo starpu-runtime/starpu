@@ -426,7 +426,8 @@ void _starpu_hip_init_worker_memory(struct _starpu_machine_config *config, int n
 	else if ( (!hipDeviceGetAttribute(&yes, hipDeviceAttributeManagedMemory, devid)) && yes
 		&& (!hipDeviceGetAttribute(&yes, hipDeviceAttributeConcurrentManagedAccess, devid)) && yes
 		&& (!hipDeviceGetAttribute(&yes, hipDeviceAttributePageableMemoryAccess, devid)) && yes
-		&& (!hipDeviceGetAttribute(&yes, hipDeviceAttributePageableMemoryAccessUsesHostPageTables, devid)) && yes)
+		&& (!hipDeviceGetAttribute(&yes, hipDeviceAttributePageableMemoryAccessUsesHostPageTables, devid)) && yes
+		&& (!hipDeviceGetAttribute(&yes, hipDeviceAttributeDirectManagedMemAccessFromHost, devid)) && yes)
 	{
 		_STARPU_MSG("hip device %d supports physical concurrent managed memory, using it", devid);
 

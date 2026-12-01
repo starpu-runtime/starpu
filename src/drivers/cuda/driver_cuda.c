@@ -678,7 +678,8 @@ void _starpu_cuda_init_worker_memory(struct _starpu_machine_config *config, int 
 	else if ( (!cudaDeviceGetAttribute(&yes, cudaDevAttrManagedMemory, devid)) && yes
 		&& (!cudaDeviceGetAttribute(&yes, cudaDevAttrConcurrentManagedAccess, devid)) && yes
 		&& (!cudaDeviceGetAttribute(&yes, cudaDevAttrPageableMemoryAccess, devid)) && yes
-		&& (!cudaDeviceGetAttribute(&yes, cudaDevAttrPageableMemoryAccessUsesHostPageTables, devid)) && yes)
+		&& (!cudaDeviceGetAttribute(&yes, cudaDevAttrPageableMemoryAccessUsesHostPageTables, devid)) && yes
+		&& (!cudaDeviceGetAttribute(&yes, cudaDevAttrDirectManagedMemAccessFromHost, devid)) && yes)
 	{
 		_STARPU_MSG("cuda device %d supports physical concurrent managed memory, using it", devid);
 
