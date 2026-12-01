@@ -34,6 +34,7 @@ struct params
 	size_t size_min;
 	size_t size_inc;
 	size_t size_max;
+	int geometric_inc;
 	int niter;
 	int pin_only;
 	int alloc_only;
@@ -53,12 +54,12 @@ static void usage(void)
 	printf("Options:\n");
 	printf("      --alloc-only         measure the cost of the memory allocation alone,\n");
 	printf("                           without the memory pinning\n");
+	printf("      --geometric-inc      increment buffer size geometrically instead of linearly\n");
 	printf("      --gpu-malloc         use `gpuMalloc' (\"gpu\" being either \"cuda\" or \"hip\")\n");
 	printf("                           for allocating memory, incompatible with\n");
 	printf("                           --alloc-only, --huge-pages, and --pin-only\n");
 	printf("  -h, --help               print this message\n");
-	printf("      --huge-pages         use 2MB pages (aka huge pages) rather than\n");
-	printf("                           default 4KB pages\n");
+	printf("      --huge-pages         use 2MB pages (aka huge pages) rather than default 4KB pages\n");
 	printf("      --manual-prefault    manually prefault newly allocated memory pages, by default\n");
 	printf("                           prefault is done by providing the MAP_POPULATE flag to mmap(2)\n");
 	printf("      --niter       NITER  set number of iteration per size value to NITER (default %d)\n", params.niter);
@@ -84,6 +85,11 @@ static void parse_args(int argc, char **argv)
 		if (strcmp(argv[i], "--alloc-only") == 0)
 		{
 			params.alloc_only = 1;
+			i += 1;
+		}
+		else if (strcmp(argv[i], "--geometric-inc") == 0)
+		{
+			params.geometric_inc = 1;
 			i += 1;
 		}
 		else if (strcmp(argv[i], "--gpu-malloc") == 0)
@@ -294,6 +300,7 @@ int main(int argc, char **argv)
 	starpu_conf_init(&conf);
 	conf.ncpus = 1;
 	conf.ncuda = 1;
+	conf.nhip  = 1;
 	conf.nopencl = 0;
 	conf.nsycl = 0;
 	ret = starpu_init(&conf);
@@ -327,7 +334,8 @@ int main(int argc, char **argv)
 	printf("Index\tSize\tTime (us)\n");
 
 	int c = 0; /* index for size loop */
-	for (size_t size = params.size_min; size <= params.size_max; size += params.size_inc)
+	size_t size = params.size_min;
+	while (size <= params.size_max)
 	{
 		for (int i = 0; i < params.niter; i++)
 		{
@@ -335,6 +343,10 @@ int main(int argc, char **argv)
 			bench_size_index(size, index);
 		}
 		c++;
+		if (params.geometric_inc)
+			size *= params.size_inc;
+		else
+			size += params.size_inc;
 	}
 
 	starpu_shutdown();
