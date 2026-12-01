@@ -237,16 +237,24 @@ static void bench_size_index(size_t size, int index)
 	double dt;
 	void *ptr;
 	int do_pin = !(params.alloc_only || params.use_gpu_malloc || params.use_starpu_malloc);
+	size_t alloc_size = size;
+	if (params.huge_pages)
+	{
+		/* when using huge pages, munmap(2) fails if its LEN parameter
+		   is not a multiple of the page size */
+		size_t huge_page_size = 2 * 1024 * 1024;
+		alloc_size = (size / huge_page_size + ((size % huge_page_size == 0) ? 0 : 1)) * huge_page_size;
+	}
 
 	_starpu_clock_gettime(&t0);
 
-	ptr = buffer_alloc(size);
+	ptr = buffer_alloc(alloc_size);
 
 	_starpu_clock_gettime(&t1);
 
 	if (do_pin)
 	{
-		ret = starpu_memory_pin(ptr, size);
+		ret = starpu_memory_pin(ptr, alloc_size);
 		STARPU_ASSERT(ret == 0);
 	}
 
@@ -263,10 +271,10 @@ static void bench_size_index(size_t size, int index)
 
 	if (do_pin)
 	{
-		ret = starpu_memory_unpin(ptr, size);
+		ret = starpu_memory_unpin(ptr, alloc_size);
 		STARPU_ASSERT(ret == 0);
 	}
-	buffer_free(ptr, size);
+	buffer_free(ptr, alloc_size);
 }
 
 int main(int argc, char **argv)
