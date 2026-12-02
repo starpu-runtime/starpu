@@ -30,7 +30,7 @@ static double task_delay(int *tid, void *args)
 		return (10000 * (N-*tid));
 	}
 
-	return 0;
+	return 0.000001;
 }
 
 void setvalue_cpu(void *descr[], void *_args)
