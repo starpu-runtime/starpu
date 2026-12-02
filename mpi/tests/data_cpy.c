@@ -64,7 +64,8 @@ struct starpu_codelet setvalue =
 	.modes = {STARPU_W},
 	.cpu_funcs = {setvalue_cpu},
 	.cpu_funcs_name = {"setvalue"},
-	.nbuffers = 1
+	.nbuffers = 1,
+	.model = &model,
 };
 
 void checkvalue_cpu(void *descr[], void *_args)
@@ -89,7 +90,8 @@ struct starpu_codelet checkvalue =
 	.modes = {STARPU_R},
 	.cpu_funcs = {checkvalue_cpu},
 	.cpu_funcs_name = {"checkvalue"},
-	.nbuffers = 1
+	.nbuffers = 1,
+	.model = &starpu_perfmodel_nop,
 };
 
 void callback(void *arg)
