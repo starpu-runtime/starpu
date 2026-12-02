@@ -254,7 +254,8 @@ int _starpu_malloc_flags_on_node(unsigned dst_node, void **A, size_t dim, int fl
 #endif
 
 #if defined(STARPU_USE_CUDA_MAP) && defined(STARPU_HAVE_CUDA_CANMAPHOST)
-			if (cures != cudaSuccess)
+			struct _starpu_machine_config *config = _starpu_get_machine_config();
+			if (config->conf.enable_map && cures != cudaSuccess)
 				cures = cudaHostAlloc(A, dim, cudaHostAllocPortable|cudaHostAllocMapped);
 #endif
 
@@ -308,7 +309,8 @@ int _starpu_malloc_flags_on_node(unsigned dst_node, void **A, size_t dim, int fl
 #endif
 
 #if defined(STARPU_USE_HIP_MAP) && defined(STARPU_HAVE_HIP_CANMAPHOST)
-			if (hipres != hipSuccess)
+			struct _starpu_machine_config *config = _starpu_get_machine_config();
+			if (config->conf.enable_map && hipres != hipSuccess)
 				hipres = hipHostMalloc(A, dim, hipHostMallocPortable|hipHostMallocMapped);
 #endif
 
@@ -861,14 +863,16 @@ starpu_memory_pin(void *addr STARPU_ATTRIBUTE_UNUSED, size_t size STARPU_ATTRIBU
 	{
 #if defined(STARPU_USE_CUDA) && defined(STARPU_HAVE_CUDA_MEMCPY_PEER)
 #if defined(STARPU_USE_CUDA_MAP) && defined(STARPU_HAVE_CUDA_CANMAPHOST)
-		if (cudaHostRegister(addr, size, cudaHostRegisterPortable|cudaHostRegisterMapped) != cudaSuccess)
+		struct _starpu_machine_config *config = _starpu_get_machine_config();
+		if (!config->conf.enable_map || cudaHostRegister(addr, size, cudaHostRegisterPortable|cudaHostRegisterMapped) != cudaSuccess)
 #endif
 		if (cudaHostRegister(addr, size, cudaHostRegisterPortable) != cudaSuccess)
 			return -1;
 #endif
 #if defined(STARPU_USE_HIP)
 #if defined(STARPU_USE_HIP_MAP) && defined(STARPU_HAVE_HIP_CANMAPHOST)
-		if (hipHostRegister(addr, size, hipHostRegisterPortable|hipHostRegisterMapped) != hipSuccess)
+		struct _starpu_machine_config *config = _starpu_get_machine_config();
+		if (!config->conf.enable_map || hipHostRegister(addr, size, hipHostRegisterPortable|hipHostRegisterMapped) != hipSuccess)
 #endif
 		if (hipHostRegister(addr, size, hipHostRegisterPortable) != hipSuccess)
 			return -1;
