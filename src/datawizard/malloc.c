@@ -811,10 +811,16 @@ starpu_memory_pin(void *addr STARPU_ATTRIBUTE_UNUSED, size_t size STARPU_ATTRIBU
 	if (_starpu_malloc_should_pin(STARPU_MALLOC_PINNED) && STARPU_RUNNING_ON_VALGRIND == 0)
 	{
 #if defined(STARPU_USE_CUDA) && defined(STARPU_HAVE_CUDA_MEMCPY_PEER)
+#if defined(STARPU_USE_CUDA_MAP) && defined(STARPU_HAVE_CUDA_CANMAPHOST)
+		if (cudaHostRegister(addr, size, cudaHostRegisterPortable|cudaHostRegisterMapped) != cudaSuccess)
+#endif
 		if (cudaHostRegister(addr, size, cudaHostRegisterPortable) != cudaSuccess)
 			return -1;
 #endif
 #if defined(STARPU_USE_HIP)
+#if defined(STARPU_USE_HIP_MAP) && defined(STARPU_HAVE_HIP_CANMAPHOST)
+		if (hipHostRegister(addr, size, hipHostRegisterPortable|hipHostRegisterMapped) != hipSuccess)
+#endif
 		if (hipHostRegister(addr, size, hipHostRegisterPortable) != hipSuccess)
 			return -1;
 #endif
