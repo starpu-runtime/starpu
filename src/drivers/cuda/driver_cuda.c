@@ -666,9 +666,6 @@ void _starpu_cuda_init_worker_memory(struct _starpu_machine_config *config, int 
 	unsigned memory_node = -1;
 	unsigned devid = workerarg->devid;
 	unsigned numa;
-#if CUDART_VERSION >= 10000
-	int yes;
-#endif
 
 	if (cuda_memory_init[devid])
 	{
