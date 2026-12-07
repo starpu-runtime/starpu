@@ -1778,8 +1778,12 @@ AC_DEFUN([STARPU_CHECK_CUDA],
 	fi
     fi
 
+    if test "$have_valid_cuda" = "yes" -a "$__cuda_include_dir" != "no"; then
+        STARPU_CUDA_CPPFLAGS="${STARPU_CUDA_CPPFLAGS} -I${__cuda_include_dir}"
+    fi
+    CPPFLAGS="${SAVED_CPPFLAGS}"
+
     if test "$have_valid_cuda" = "no" ; then
-	CPPFLAGS="${SAVED_CPPFLAGS}"
 	unset STARPU_CUDA_LDFLAGS
     else
    	if test "$NVCC" = "" ; then
@@ -1824,8 +1828,8 @@ AC_DEFUN([STARPU_CHECK_CUDA],
 	if test -n "$NVCC_CC"; then
 	    NVCCFLAGS="${NVCCFLAGS} -ccbin \${NVCC_CC}"
 	fi
+
 	if test "$__cuda_include_dir" != "no"; then
-	    STARPU_CUDA_CPPFLAGS="-I$__cuda_include_dir"
 	    NVCCFLAGS="${NVCCFLAGS} -I$__cuda_include_dir"
 	fi
     fi
