@@ -159,7 +159,7 @@ void _starpu_mpi_do_initialize(struct _starpu_mpi_argc_argv *argc_argv)
 
 	if (_starpu_mpi_gpudirect > 0 && !(_starpu_mpi_has_cuda || _starpu_mpi_has_hip))
 		_STARPU_DISP("Warning: MPI GPUDirect requested, but MPIX_Query_cuda_support/MPIX_GPU_query_support reports that it is not supported.\n");
-	_STARPU_DEBUG("MPI has CUDA: %d\n", _starpu_mpi_has_cuda || _starpu_mpi_has_hip);
+	_STARPU_DEBUG("MPI has CUDA/HIP: %d %d\n", _starpu_mpi_has_cuda, _starpu_mpi_has_hip);
 	if (!_starpu_mpi_gpudirect)
 	{
 		_STARPU_DEBUG("But disabled by user\n");
