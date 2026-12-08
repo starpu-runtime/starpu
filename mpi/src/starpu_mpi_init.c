@@ -206,6 +206,12 @@ void _starpu_mpi_do_initialize(struct _starpu_mpi_argc_argv *argc_argv)
 #endif
 
 #if defined(STARPU_USE_HIP_ROC)
+	/* While having GPU support in both MPI and UCX is preferred (for
+	 * collective), we can still have GPU-aware features without support in MPI
+	 * (afaik). We could also detect ROCm support using ucp_context_query, but
+	 * this should already be done in MPIX_Query_cuda_support so we can expect
+	 * it will be the same for ROCm. */
+
 	/* NOTE: We force enabling MPI GPUDirect if the user requested it, even
 	 * if we detected it as unsupported. */
 	if (_starpu_mpi_gpudirect)
