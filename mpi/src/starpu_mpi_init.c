@@ -230,6 +230,19 @@ void _starpu_mpi_do_initialize(struct _starpu_mpi_argc_argv *argc_argv)
 		_STARPU_DEBUG("But disabled by user\n");
 		_starpu_mpi_has_hip = 0;
 	}
+#elif defined(MPIX_GPU_SUPPORT_HIP)
+	MPIX_GPU_query_support(MPIX_GPU_SUPPORT_HIP, &_starpu_mpi_has_hip);
+	if (!_starpu_mpi_has_hip && _starpu_mpi_gpudirect > 0)
+	{
+		_STARPU_DISP("Warning: MPI GPUDirect requested, but MPIX_GPU_query_support reports that it is not supported.\n");
+		_STARPU_DISP("Warning: We still let it enabled, you may expect some issues.\n");
+	}
+	_STARPU_DEBUG("MPI has ROCM: %d\n", _starpu_mpi_has_hip);
+	if (!_starpu_mpi_gpudirect)
+	{
+		_STARPU_DEBUG("But disabled by user\n");
+		_starpu_mpi_has_hip = 0;
+	}
 #else
 	if (_starpu_mpi_gpudirect > 0)
 	{
