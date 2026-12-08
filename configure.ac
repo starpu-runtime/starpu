@@ -1904,13 +1904,17 @@ AC_DEFUN([STARPU_CHECK_CUBLAS],
 	fi
     fi
 
-    if test "$have_valid_cublas" = yes ; then
-	STARPU_CUDA_CPPFLAGS="-I$__cublas_include_dir"
-	NVCCFLAGS="${NVCCFLAGS} -I$__cublas_include_dir"
+    if test "$have_valid_cublas" = yes; then
+        dnl The STARPU_CHECK_CUBLAS_L function already updated STARPU_CUDA_LDFLAGS
+        if test "$__cublas_include_dir" != no; then
+	    STARPU_CUDA_CPPFLAGS="${STARPU_CUDA_CPPFLAGS} -I${__cublas_include_dir}"
+	    NVCCFLAGS="${NVCCFLAGS} -I${__cublas_include_dir}"
+	fi
     else
-	CPPFLAGS="${SAVED_CPPFLAGS}"
 	STARPU_CUDA_LDFLAGS="${SAVED_STARPU_CUDA_LDFLAGS}"
     fi
+
+    CPPFLAGS="${SAVED_CPPFLAGS}"
 ])
 
 if test x$enable_cuda = xyes -o x$enable_cuda = xmaybe; then
