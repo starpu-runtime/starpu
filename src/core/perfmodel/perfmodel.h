@@ -72,9 +72,9 @@ extern unsigned _starpu_calibration_minimum;
 extern int _starpu_benchmarking_bus;
 extern char *_starpu_perf_model_dir;
 
-void _starpu_find_perf_model_codelet(const char *symbol, const char *hostname, char *path, size_t maxlen);
+char *_starpu_find_perf_model_codelet(const char *symbol, const char *hostname);
 void _starpu_find_perf_model_codelet_debug(const char *symbol, const char *hostname, const char *arch, char *path, size_t maxlen);
-void _starpu_set_default_perf_model_codelet(const char *symbol, const char *hostname, char *path, size_t maxlen);
+char *_starpu_set_default_perf_model_codelet(const char *symbol, const char *hostname);
 
 char *_starpu_get_perf_model_dir_default();
 char **_starpu_get_perf_model_dirs_codelet() STARPU_ATTRIBUTE_VISIBILITY_DEFAULT;
@@ -96,6 +96,8 @@ int _starpu_perfmodel_create_comb_if_needed(struct starpu_perfmodel_arch* arch);
 
 int _starpu_create_bus_sampling_directory_if_needed(int location);
 void _starpu_create_codelet_sampling_directory_if_needed(int location);
+
+char *_starpu_perfmodel_get_model_apath_default_location(const char *symbol);
 
 void _starpu_load_bus_performance_files(void);
 

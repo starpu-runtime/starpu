@@ -1,6 +1,6 @@
 /* StarPU --- Runtime system for heterogeneous multicore architectures.
  *
- * Copyright (C) 2022-2025  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
+ * Copyright (C) 2022-2026  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
  *
  * StarPU is free software; you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -106,12 +106,13 @@ int do_test(const char *test_name, const char *bus_dir, const char *codelet_dir,
 	fprintf(output, "45\n");
 	fclose(output);
 
-	char path[256];
-	starpu_perfmodel_get_model_path(model_name, path, 256);
+	char *path;
+	path = starpu_perfmodel_get_model_apath(model_name);
 	if (strlen(path) == 0)
 	{
 		FPRINTF(stderr, "Performance model file <%s> for codelet <%s> is not available\n", path, model_name);
 		starpu_shutdown();
+		free(path);
 		return  1;
 	}
 	else
@@ -120,12 +121,23 @@ int do_test(const char *test_name, const char *bus_dir, const char *codelet_dir,
 		{
 			FPRINTF(stderr, "Performance model file <%s> for codelet <%s> is not at expected location <%s>\n", path, model_name, codelet_model);
 			starpu_shutdown();
+			free(path);
 			return  1;
 		}
 	}
 
+	{
+		char long_xpath[1024] = {0};
+		char short_xpath[10] = {0};
+		starpu_perfmodel_get_model_path(model_name, long_xpath, 1024);
+		starpu_perfmodel_get_model_path(model_name, short_xpath, 10);
+		STARPU_ASSERT_MSG(strncmp(path, long_xpath, 1024) == 0, "Strings <%s> and <%s> should be the same\n", path, long_xpath);
+		STARPU_ASSERT_MSG(strncmp(path, short_xpath, 10) == 0, "Strings <%s> and <%s> should be the same for the first 10 characters\n", path, short_xpath);
+	}
+
 	FPRINTF(stderr, "Performance model file <%s> for codelet <%s> is valid\n", path, model_name);
 	starpu_shutdown();
+	free(path);
 	return  0;
 }
 

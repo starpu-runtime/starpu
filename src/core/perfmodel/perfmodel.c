@@ -665,26 +665,27 @@ static char *_perf_model_dirs_codelet[_PERF_MODEL_DIR_MAXNB];
 
 static int _perf_model_codelet_directory_existence_was_tested[_PERF_MODEL_DIR_MAXNB];
 
-void _starpu_find_perf_model_codelet(const char *symbol, const char *hostname, char *path, size_t maxlen)
+char *_starpu_find_perf_model_codelet(const char *symbol, const char *hostname)
 {
 	const char *dot = strrchr(symbol, '.');
 	int i=0;
+	char *path;
 
 	_starpu_set_perf_model_dirs();
 
 	for(i=0 ; _perf_model_paths[i]!=NULL ; i++)
 	{
-		snprintf(path, maxlen, "%scodelets/%d/%s%s%s", _perf_model_paths[i], _STARPU_PERFMODEL_VERSION, symbol, dot?"":".", dot?"":hostname);
+		asprintf(&path, "%scodelets/%d/%s%s%s", _perf_model_paths[i], _STARPU_PERFMODEL_VERSION, symbol, dot?"":".", dot?"":hostname);
 		//_STARPU_MSG("checking file %s\n", path);
 		int res = access(path, F_OK);
 		if (res == 0)
 		{
-			return;
+			return path;
 		}
 	}
 
 	// The file was not found
-	path[0] = '\0';
+	return "\0";
 }
 
 void _starpu_find_perf_model_codelet_debug(const char *symbol, const char *hostname, const char *arch, char *path, size_t maxlen)
@@ -710,11 +711,13 @@ void _starpu_find_perf_model_codelet_debug(const char *symbol, const char *hostn
 	path[0] = '\0';
 }
 
-void _starpu_set_default_perf_model_codelet(const char *symbol, const char *hostname, char *path, size_t maxlen)
+char *_starpu_set_default_perf_model_codelet(const char *symbol, const char *hostname)
 {
 	_starpu_create_codelet_sampling_directory_if_needed(0);
 	const char *dot = strrchr(symbol, '.');
-	snprintf(path, maxlen, "%scodelets/%d/%s%s%s", _perf_model_paths[0], _STARPU_PERFMODEL_VERSION, symbol, dot?"":".", dot?"":hostname);
+	char *path;
+	asprintf(&path, "%scodelets/%d/%s%s%s", _perf_model_paths[0], _STARPU_PERFMODEL_VERSION, symbol, dot?"":".", dot?"":hostname);
+	return path;
 }
 
 char *_starpu_get_perf_model_dir_default()

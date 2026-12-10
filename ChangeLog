@@ -103,6 +103,7 @@ Small changes:
   * Configure option to enable StarPU OpenMP runtime support has been
     renamed (from --enable-openmp) to --enable-starpu-openmp
   * Update MPI cache mechanism to cope with several communicators
+  * New function starpu_perfmodel_get_model_apath()
 
 StarPU 1.4.10
 ==============================================

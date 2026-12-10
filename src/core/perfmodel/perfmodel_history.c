@@ -1204,12 +1204,21 @@ static void get_model_debug_path(struct starpu_perfmodel *model, const char *arc
 
 void starpu_perfmodel_get_model_path(const char *symbol, char *path, size_t maxlen)
 {
-	_starpu_find_perf_model_codelet(symbol, _starpu_perfmodel_hostname, path, maxlen);
+	char *xpath = starpu_perfmodel_get_model_apath(symbol);
+	strncpy(path, xpath, maxlen);
+	if (maxlen < strlen(xpath))
+		_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", maxlen, strlen(xpath));
+	free(xpath);
 }
 
-void starpu_perfmodel_get_model_path_default_location(const char *symbol, char *path, size_t maxlen)
+char *starpu_perfmodel_get_model_apath(const char *symbol)
 {
-	_starpu_set_default_perf_model_codelet(symbol, _starpu_perfmodel_hostname, path, maxlen);
+	return _starpu_find_perf_model_codelet(symbol, _starpu_perfmodel_hostname);
+}
+
+char *_starpu_perfmodel_get_model_apath_default_location(const char *symbol)
+{
+	return _starpu_set_default_perf_model_codelet(symbol, _starpu_perfmodel_hostname);
 }
 
 #ifndef STARPU_SIMGRID
@@ -1222,12 +1231,12 @@ void starpu_save_history_based_model(struct starpu_perfmodel *model)
 	/* TODO checks */
 
 	/* filename = $STARPU_PERF_MODEL_DIR/codelets/symbol.hostname */
-	char path[STR_LONG_LENGTH];
-	starpu_perfmodel_get_model_path(model->symbol, path, sizeof(path));
+	char *path;
+	path = starpu_perfmodel_get_model_apath(model->symbol);
 
 	if (path[0] == '\0' || _starpu_perf_model_dir)
 	{
-		starpu_perfmodel_get_model_path_default_location(model->symbol, path, sizeof(path));
+		path = _starpu_perfmodel_get_model_apath_default_location(model->symbol);
 	}
 
 	free(model->path);
@@ -1247,6 +1256,7 @@ void starpu_save_history_based_model(struct starpu_perfmodel *model)
 	if (locked)
 		_starpu_fwrunlock(f);
 
+	free(path);
 	fclose(f);
 }
 #endif
@@ -1382,11 +1392,11 @@ void _starpu_load_history_based_model(struct starpu_perfmodel *model, unsigned s
 
 	if(!model->is_loaded)
 	{
-		char path[STR_LONG_LENGTH];
+		char *path;
 		// Check if a symbol is defined before trying to load the model from a file
 		STARPU_ASSERT_MSG(model->symbol, "history-based performance models must have a symbol");
 
-		starpu_perfmodel_get_model_path(model->symbol, path, sizeof(path));
+		path = starpu_perfmodel_get_model_apath(model->symbol);
 
 		unsigned calibrate_flag = _starpu_get_calibrate_flag();
 		model->benchmarking = calibrate_flag;
@@ -1430,6 +1440,7 @@ void _starpu_load_history_based_model(struct starpu_perfmodel *model, unsigned s
 				_STARPU_DEBUG("Performance model file %s does not exist or is not readable: %s\n", path, strerror(errno));
 			}
 		}
+		free(path);
 
 	}
 	STARPU_PTHREAD_RWLOCK_UNLOCK(&model->state->model_rwlock);
@@ -1441,10 +1452,10 @@ void _starpu_load_history_based_model(struct starpu_perfmodel *model, unsigned s
 /* TODO: write an clear function, to free symbol and history */
 int starpu_perfmodel_load_symbol(const char *symbol, struct starpu_perfmodel *model)
 {
-	char path[STR_LONG_LENGTH];
+	char *path;
 
 	model->symbol = strdup(symbol);
-	starpu_perfmodel_get_model_path(model->symbol, path, sizeof(path));
+	path = starpu_perfmodel_get_model_apath(model->symbol);
 	_STARPU_DEBUG("get_model_path -> %s\n", path);
 
 	if (path[0] != '\0')

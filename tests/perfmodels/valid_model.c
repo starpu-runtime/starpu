@@ -117,10 +117,11 @@ static int submit(struct starpu_codelet *codelet, struct starpu_perfmodel *model
 	if (ret == -ENODEV) return STARPU_TEST_SKIPPED;
 	STARPU_CHECK_RETURN_VALUE(ret, "starpu_init");
 
-	char path[256];
-	starpu_perfmodel_get_model_path(codelet->model->symbol, path, 256);
+	char *path;
+	path = starpu_perfmodel_get_model_apath(codelet->model->symbol);
 	FPRINTF(stderr, "Perfmodel File <%s>\n", path);
 	ret = starpu_perfmodel_load_file(path, &lmodel);
+	free(path);
 
 	if (ret == 1)
 	{

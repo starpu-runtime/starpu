@@ -1,6 +1,6 @@
 /* StarPU --- Runtime system for heterogeneous multicore architectures.
  *
- * Copyright (C) 2009-2025  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
+ * Copyright (C) 2009-2026  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
  * Copyright (C) 2013-2013  Thibaut Lambert
  * Copyright (C) 2011-2011  Télécom Sud Paris
  *
@@ -395,11 +395,20 @@ int starpu_perfmodel_unload_model(struct starpu_perfmodel *model);
 void starpu_save_history_based_model(struct starpu_perfmodel *model);
 
 /**
-  Fills \p path (supposed to be \p maxlen long) with the full path to the
+  Fill \p path (supposed to be \p maxlen long) with the full path to the
   performance model file for symbol \p symbol.  This path can later on be used
-  for instance with starpu_perfmodel_load_file() .
+  for instance with starpu_perfmodel_load_file().
+  If the real path is longer than \p maxlen characters, \p path will
+  be truncated.
 */
 void starpu_perfmodel_get_model_path(const char *symbol, char *path, size_t maxlen);
+
+/**
+   Return the full path to the performance model file for symbol \p
+   symbol. This path can later on be used for instance with
+   starpu_perfmodel_load_file()
+*/
+char *starpu_perfmodel_get_model_apath(const char *symbol);
 
 /**
   Dump performance model \p model to output stream \p output, in XML format.
