@@ -1,6 +1,6 @@
 /* StarPU --- Runtime system for heterogeneous multicore architectures.
  *
- * Copyright (C) 2012-2025  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
+ * Copyright (C) 2012-2026  University of Bordeaux, CNRS (LaBRI UMR 5800), Inria
  * Copyright (C) 2013-2013  Thibaut Lambert
  *
  * StarPU is free software; you can redistribute it and/or modify
@@ -476,6 +476,7 @@ int main(int argc, char **argv)
 #ifdef HAVE_SG_CONFIG_CONTINUE_AFTER_HELP
 	sg_config_continue_after_help();
 #endif
+#ifdef STARPU_USE_MPI
 	if (_starpu_simgrid_running_smpi())
 	{
 		if (!smpi_process_get_user_data)
@@ -493,6 +494,7 @@ int main(int argc, char **argv)
 		return smpi_main(_starpu_mpi_simgrid_init, argc, argv);
 #endif
 	}
+#endif
 
 	/* Already initialized?	 It probably has been done through a
 	 * constructor and MSG_process_attach, directly jump to real main */
