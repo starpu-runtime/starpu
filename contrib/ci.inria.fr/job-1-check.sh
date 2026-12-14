@@ -1,7 +1,7 @@
 #!/bin/bash
 # StarPU --- Runtime system for heterogeneous multicore architectures.
 #
-# Copyright (C) 2013-2022  Université de Bordeaux, CNRS (LaBRI UMR 5800), Inria
+# Copyright (C) 2013-2026  Université de Bordeaux, CNRS (LaBRI UMR 5800), Inria
 #
 # StarPU is free software; you can redistribute it and/or modify
 # it under the terms of the GNU Lesser General Public License as published by
@@ -49,6 +49,11 @@ then
     shift
     BRANCH=$1
 fi
+
+starpu_src_dir=$PWD
+STARPU_GITVERSION=$(git log -n 1 --pretty="%H")
+starpu_artifacts=$starpu_src_dir/artifacts/$STARPU_GITVERSION
+mkdir -p $starpu_artifacts
 
 basename=$(basename $tarball .tar.gz)
 export STARPU_HOME=$PWD/$basename/home
@@ -125,30 +130,30 @@ then
 #else
     # we do a normal check, a long check takes too long on VM nodes
 fi
-../configure $CONFIGURE_OPTIONS $CONFIGURE_CHECK  $STARPU_CONFIGURE_OPTIONS $STARPU_USER_CONFIGURE_OPTIONS
+../configure $CONFIGURE_OPTIONS $CONFIGURE_CHECK  $STARPU_CONFIGURE_OPTIONS $STARPU_USER_CONFIGURE_OPTIONS | tee $starpu_artifacts/fulllog.txt
 
 if test "$COVERITY" == "1"
 then
-    cov-build --dir cov-int make -j4
+    cov-build --dir cov-int make -j4 | tee -a $starpu_artifacts/fulllog.txt
     grep "are ready for analysis" cov-int/build-log.txt
     tar caf starpu.tar.xz cov-int
     curl -k -f --form token=$COVERITY_TOKEN --form email=starpu-builds@inria.fr --form file=@starpu.tar.xz --form version=$BRANCH --form description= 'https://scan.coverity.com/builds?project=StarPU+MR'
     exit 0
 fi
 
-make -j4
-make dist
+make -j4 | tee -a $starpu_artifacts/fulllog.txt
+make dist | tee -a $starpu_artifacts/fulllog.txt
 set +e
-set -o pipefail
-make -k check 2>&1 | tee  ../check_$$
-RET=$?
-set +o pipefail
-set -e
-make showsuite
+( set -o pipefail ; make -k check 2>&1 | tee -a $starpu_artifacts/fulllog.txt )
+ret=$?
 
-make clean
+make showsuite > $starpu_artifacts/make_showsuite.txt
+cat $starpu_artifacts/make_showsuite.txt >> $starpu_artifacts/fulllog.txt
+
+make clean > /dev/null 2>&1
+rm -f $(find . -name "core.*" -type f) > /dev/null 2>&1
 
 grep "^FAIL:" ../check_$$ || true
 
 echo "Running on $(uname -a)"
-exit $RET
+exit $ret
