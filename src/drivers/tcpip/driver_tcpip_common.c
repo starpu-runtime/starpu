@@ -1386,11 +1386,12 @@ void _starpu_tcpip_common_measure_bandwidth_latency(double timing_dtod[STARPU_MA
 	unsigned iter;
 	//_TCPIP_PRINT("index_sink is %d\n", index_sink);
 	char *buf;
-	_STARPU_MALLOC(buf, SIZE_BANDWIDTH);
-	memset(buf, 0, SIZE_BANDWIDTH);
 
 	if (!_starpu_config.conf.ntcpip_sc)
 		return;
+
+	_STARPU_MALLOC(buf, SIZE_BANDWIDTH);
+	memset(buf, 0, SIZE_BANDWIDTH);
 
 	if (!is_running)
 		_starpu_tcpip_common_mp_init();

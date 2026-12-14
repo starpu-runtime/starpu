@@ -1207,7 +1207,7 @@ void starpu_perfmodel_get_model_path(const char *symbol, char *path, size_t maxl
 	char *xpath = starpu_perfmodel_get_model_apath(symbol);
 	strncpy(path, xpath, maxlen);
 	if (maxlen < strlen(xpath))
-		_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", maxlen, strlen(xpath));
+		_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", (int)maxlen, (int)strlen(xpath));
 	free(xpath);
 }
 
@@ -1460,10 +1460,13 @@ int starpu_perfmodel_load_symbol(const char *symbol, struct starpu_perfmodel *mo
 
 	if (path[0] != '\0')
 	{
-		return starpu_perfmodel_load_file(path, model);
+		int ret = starpu_perfmodel_load_file(path, model);
+		free(path);
+		return ret;
 	}
 	else
 	{
+		free(path);
 		const char *dot = strrchr(symbol, '.');
 		if (dot)
 		{

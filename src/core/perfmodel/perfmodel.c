@@ -682,6 +682,7 @@ char *_starpu_find_perf_model_codelet(const char *symbol, const char *hostname)
 		{
 			return path;
 		}
+		free(path);
 	}
 
 	// The file was not found
