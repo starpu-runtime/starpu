@@ -154,7 +154,7 @@ cat $starpu_artifacts/make_showsuite.txt >> $starpu_artifacts/fulllog.txt
 make clean > /dev/null 2>&1
 rm -f $(find . -name "core.*" -type f) > /dev/null 2>&1
 
-grep "^FAIL:" ../check_$$ || true
+grep "^FAIL:" $starpu_artifacts/fulllog.txt || true
 
 echo "Running on $(uname -a)"
 exit $ret
