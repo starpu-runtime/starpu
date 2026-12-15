@@ -705,7 +705,7 @@ char *_starpu_find_perf_model_codelet_debug(const char *symbol, const char *host
 		if (res == 0)
 		{
 			free(path);
-			asprintf(path, "%sdebug/%s%s%s%s", _perf_model_paths[i], symbol, dot?"":".", dot?"":hostname, arch);
+			asprintf(&path, "%sdebug/%s%s%s%s", _perf_model_paths[i], symbol, dot?"":".", dot?"":hostname, arch);
 			return path;
 		}
 		free(path);

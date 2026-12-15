@@ -1577,7 +1577,7 @@ void starpu_perfmodel_debugfilepath(struct starpu_perfmodel *model, struct starp
 	starpu_perfmodel_get_arch_name(arch, archname, sizeof(archname), nimpl);
 
 	STARPU_ASSERT(path);
-	char *xpath = _starpu_find_perf_model_codelet_debug(model->symbol, _starpu_perfmodel_hostname, arch);
+	char *xpath = _starpu_find_perf_model_codelet_debug(model->symbol, _starpu_perfmodel_hostname, archname);
 	if (xpath)
 	{
 		strncpy(path, xpath, maxlen);
