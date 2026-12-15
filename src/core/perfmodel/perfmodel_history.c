@@ -1196,19 +1196,16 @@ void starpu_perfmodel_init(struct starpu_perfmodel *model)
 	STARPU_PTHREAD_RWLOCK_UNLOCK(&registered_models_rwlock);
 }
 
-static void get_model_debug_path(struct starpu_perfmodel *model, const char *arch, char *path, size_t maxlen)
-{
-	STARPU_ASSERT(path);
-	_starpu_find_perf_model_codelet_debug(model->symbol, _starpu_perfmodel_hostname, arch, path, maxlen);
-}
-
 void starpu_perfmodel_get_model_path(const char *symbol, char *path, size_t maxlen)
 {
 	char *xpath = starpu_perfmodel_get_model_apath(symbol);
-	strncpy(path, xpath, maxlen);
-	if (maxlen < strlen(xpath))
-		_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", (int)maxlen, (int)strlen(xpath));
-	free(xpath);
+	if (xpath)
+	{
+		strncpy(path, xpath, maxlen);
+		if (maxlen < strlen(xpath))
+			_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", (int)maxlen, (int)strlen(xpath));
+		free(xpath);
+	}
 }
 
 char *starpu_perfmodel_get_model_apath(const char *symbol)
@@ -1234,7 +1231,7 @@ void starpu_save_history_based_model(struct starpu_perfmodel *model)
 	char *path;
 	path = starpu_perfmodel_get_model_apath(model->symbol);
 
-	if (path[0] == '\0' || _starpu_perf_model_dir)
+	if (path == NULL || _starpu_perf_model_dir)
 	{
 		path = _starpu_perfmodel_get_model_apath_default_location(model->symbol);
 	}
@@ -1402,7 +1399,7 @@ void _starpu_load_history_based_model(struct starpu_perfmodel *model, unsigned s
 		model->benchmarking = calibrate_flag;
 		model->is_loaded = 1;
 
-		if (path[0] == '\0')
+		if (path == NULL)
 		{
 			_STARPU_DEBUG("No performance model file for model %s ...\n", model->symbol);
 			STARPU_PTHREAD_RWLOCK_UNLOCK(&model->state->model_rwlock);
@@ -1458,7 +1455,7 @@ int starpu_perfmodel_load_symbol(const char *symbol, struct starpu_perfmodel *mo
 	path = starpu_perfmodel_get_model_apath(model->symbol);
 	_STARPU_DEBUG("get_model_path -> %s\n", path);
 
-	if (path[0] != '\0')
+	if (path)
 	{
 		int ret = starpu_perfmodel_load_file(path, model);
 		free(path);
@@ -1466,7 +1463,6 @@ int starpu_perfmodel_load_symbol(const char *symbol, struct starpu_perfmodel *mo
 	}
 	else
 	{
-		free(path);
 		const char *dot = strrchr(symbol, '.');
 		if (dot)
 		{
@@ -1573,8 +1569,7 @@ void starpu_perfmodel_get_arch_name(struct starpu_perfmodel_arch* arch, char *ar
 	snprintf(archname, maxlen, "%s_impl%u (Comb%d)", devices, impl, comb);
 }
 
-void starpu_perfmodel_debugfilepath(struct starpu_perfmodel *model,
-				    struct starpu_perfmodel_arch* arch, char *path, size_t maxlen, unsigned nimpl)
+void starpu_perfmodel_debugfilepath(struct starpu_perfmodel *model, struct starpu_perfmodel_arch* arch, char *path, size_t maxlen, unsigned nimpl)
 {
 	int comb = starpu_perfmodel_arch_comb_get(arch->ndevices, arch->devices);
 	STARPU_ASSERT(comb != -1);
@@ -1582,8 +1577,14 @@ void starpu_perfmodel_debugfilepath(struct starpu_perfmodel *model,
 	starpu_perfmodel_get_arch_name(arch, archname, sizeof(archname), nimpl);
 
 	STARPU_ASSERT(path);
-
-	get_model_debug_path(model, archname, path, maxlen);
+	char *xpath = _starpu_find_perf_model_codelet_debug(model->symbol, _starpu_perfmodel_hostname, arch);
+	if (xpath)
+	{
+		strncpy(path, xpath, maxlen);
+		if (maxlen < strlen(xpath))
+			_STARPU_MSG("Warning: The string has a length of %d characters and is thus not long enough to copy %d characters\n", (int)maxlen, (int)strlen(xpath));
+		free(xpath);
+	}
 }
 
 double _starpu_regression_based_job_expected_perf(struct starpu_perfmodel *model, struct starpu_perfmodel_arch* arch, struct _starpu_job *j, unsigned nimpl)

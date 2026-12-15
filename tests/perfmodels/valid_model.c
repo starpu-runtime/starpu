@@ -120,8 +120,12 @@ static int submit(struct starpu_codelet *codelet, struct starpu_perfmodel *model
 	char *path;
 	path = starpu_perfmodel_get_model_apath(codelet->model->symbol);
 	FPRINTF(stderr, "Perfmodel File <%s>\n", path);
-	ret = starpu_perfmodel_load_file(path, &lmodel);
-	free(path);
+	ret = 1;
+	if (path)
+	{
+		ret = starpu_perfmodel_load_file(path, &lmodel);
+		free(path);
+	}
 
 	if (ret == 1)
 	{

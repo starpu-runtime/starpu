@@ -108,11 +108,10 @@ int do_test(const char *test_name, const char *bus_dir, const char *codelet_dir,
 
 	char *path;
 	path = starpu_perfmodel_get_model_apath(model_name);
-	if (strlen(path) == 0)
+	if (path == NULL)
 	{
 		FPRINTF(stderr, "Performance model file <%s> for codelet <%s> is not available\n", path, model_name);
 		starpu_shutdown();
-		free(path);
 		return  1;
 	}
 	else

@@ -73,7 +73,7 @@ extern int _starpu_benchmarking_bus;
 extern char *_starpu_perf_model_dir;
 
 char *_starpu_find_perf_model_codelet(const char *symbol, const char *hostname);
-void _starpu_find_perf_model_codelet_debug(const char *symbol, const char *hostname, const char *arch, char *path, size_t maxlen);
+char *_starpu_find_perf_model_codelet_debug(const char *symbol, const char *hostname, const char *arch);
 char *_starpu_set_default_perf_model_codelet(const char *symbol, const char *hostname);
 
 char *_starpu_get_perf_model_dir_default();
