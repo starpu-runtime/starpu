@@ -92,6 +92,9 @@ Changes:
     trigger a benchmarking of the bus. The benchmarking will be done
     the first time StarPU is launched with all the hardware devices
     available on the node.
+  * Make allocation cache tunable with an environment variable
+    (STARPU_USE_ALLOCATION_CACHE) rather than with a configuration
+    script option (--enable-allocation-cache).
 
 Small changes:
   * Fix build system for StarPU Python interface

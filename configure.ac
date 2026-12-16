@@ -3359,15 +3359,6 @@ AC_MSG_RESULT($maxnodes)
 AC_DEFINE_UNQUOTED(STARPU_MAXNODES, [$maxnodes],
 		[maximum number of memory nodes])
 
-AC_MSG_CHECKING(whether allocation cache should be used)
-AC_ARG_ENABLE(allocation-cache, [AS_HELP_STRING([--disable-allocation-cache],
-			[disable data allocation cache])],
-			enable_allocation_cache=$enableval, enable_allocation_cache=yes)
-AC_MSG_RESULT($enable_allocation_cache)
-if test x$enable_allocation_cache = xyes; then
-	AC_DEFINE(STARPU_USE_ALLOCATION_CACHE, [1], [enable data allocation cache])
-fi
-
 AC_ARG_WITH(perf-model-dir, [AS_HELP_STRING([--with-perf-model-dir=<dir>], [specify where performance models should be stored])],
 	[
 		if test x$withval = xno; then
@@ -5078,7 +5069,6 @@ AC_MSG_NOTICE([
 	CUDA Map:               $enable_cuda_map
 	HIP GPU-GPU transfers:  $enable_hip_memcpy_peer
 	SYCL GPU-GPU transfers: $enable_sycl_memcpy_peer
-	Allocation cache:       $enable_allocation_cache
 
 	Magma enabled:     $have_magma
 	BLAS library:      $blas_lib

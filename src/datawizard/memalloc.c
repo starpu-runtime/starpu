@@ -36,6 +36,8 @@ static unsigned target_clean_p;
 /* Whether CPU memory has been explicitly limited by user */
 static int limit_cpu_mem;
 
+static int _starpu_use_allocation_cache;
+
 /* TODO: no home doesn't mean always clean, should push to larger memory nodes */
 #define MC_LIST_PUSH_BACK(node_struct, mc) do {				 \
 	_starpu_mem_chunk_list_push_back(&node_struct->mc_list, mc);	 \
@@ -197,6 +199,8 @@ void _starpu_init_mem_chunk_lists(void)
 	minimum_clean_p = starpu_getenv_number_default("STARPU_MINIMUM_CLEAN_BUFFERS", 5);
 	target_clean_p = starpu_getenv_number_default("STARPU_TARGET_CLEAN_BUFFERS", 10);
 	limit_cpu_mem = starpu_getenv_number("STARPU_LIMIT_CPU_MEM");
+
+	_starpu_use_allocation_cache = starpu_getenv_number_default("STARPU_USE_ALLOCATION_CACHE", 1);
 }
 
 void _starpu_deinit_mem_chunk_lists(void)
@@ -777,11 +781,6 @@ static int _starpu_data_interface_compare(void *data_interface_a, struct starpu_
 
 	return ret;
 }
-
-#ifdef STARPU_USE_ALLOCATION_CACHE
-#ifdef STARPU_DEVEL
-#warning make this option rather chosen with an environment variable
-#endif
 /* This function must be called with node->mc_lock taken */
 static struct _starpu_mem_chunk *_starpu_memchunk_cache_lookup_locked(unsigned node, starpu_data_handle_t handle, uint32_t footprint)
 {
@@ -837,7 +836,6 @@ static int try_to_find_reusable_mc(unsigned node, starpu_data_handle_t data, str
 	_starpu_spin_unlock(&_starpu_get_node_struct(node)->mc_lock);
 	return success;
 }
-#endif
 
 /* this function looks for a memory chunk that matches a given footprint in the
  * list of mem chunk that are not important */
@@ -1539,17 +1537,14 @@ void _starpu_request_mem_chunk_removal(starpu_data_handle_t handle, struct _star
 	 */
 	/*
 	 * This is particularly important when
-	 * STARPU_USE_ALLOCATION_CACHE is not enabled, as we
+	 * allocation cache is not enabled, as we
 	 * wouldn't even ever re-use these allocations!
 	 */
 	if (handle->ops->dontcache
 			|| (starpu_node_get_kind(node) == STARPU_CPU_RAM &&
 			    !_starpu_malloc_willpin_on_node(node) &&
 			    !handle->mpi_data)
-#ifndef STARPU_USE_ALLOCATION_CACHE
-			|| !_starpu_memory_manager_get_global_memory_size(node)
-#endif
-			)
+	    || (!_starpu_use_allocation_cache && !_starpu_memory_manager_get_global_memory_size(node)))
 	{
 		/* Free data immediately */
 		mc->chunk_interface = replicate->data_interface;
@@ -1617,19 +1612,20 @@ static starpu_ssize_t _starpu_allocate_interface(starpu_data_handle_t handle, st
 
 	int prefetch_oom = is_prefetch && node_struct->prefetch_out_of_memory;
 
-#ifdef STARPU_USE_ALLOCATION_CACHE
-	if (!prefetch_oom)
-		_starpu_trace_start_alloc_reuse(dst_node, data_size, handle, is_prefetch);
-	if (try_to_find_reusable_mc(dst_node, handle, replicate, footprint))
+	if (_starpu_use_allocation_cache)
 	{
-		_starpu_allocation_cache_hit(dst_node);
 		if (!prefetch_oom)
-			_starpu_trace_end_alloc_reuse(dst_node, handle, 1);
-		return data_size;
+			_starpu_trace_start_alloc_reuse(dst_node, data_size, handle, is_prefetch);
+		if (try_to_find_reusable_mc(dst_node, handle, replicate, footprint))
+		{
+			_starpu_allocation_cache_hit(dst_node);
+			if (!prefetch_oom)
+				_starpu_trace_end_alloc_reuse(dst_node, handle, 1);
+			return data_size;
+		}
+		if (!prefetch_oom)
+			_starpu_trace_end_alloc_reuse(dst_node, handle, 0);
 	}
-	if (!prefetch_oom)
-		_starpu_trace_end_alloc_reuse(dst_node, handle, 0);
-#endif
 
 	/* If this is RAM and pinned this will be slow
 	   In case we only want fast allocations return here */

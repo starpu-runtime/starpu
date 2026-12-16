@@ -639,14 +639,6 @@ the macro ::STARPU_FXT_MAX_FILES.  This information is used by FxT tools when co
 Default value is 64.
 </dd>
 
-<dt>--enable-allocation-cache</dt>
-<dd>
-\anchor enable-allocation-cache
-\addindex __configure__--enable-allocation-cache
-Enable the use of a data allocation cache to avoid the cost of it with
-CUDA. Still experimental.
-</dd>
-
 <dt>--enable-opengl-render</dt>
 <dd>
 \anchor enable-opengl-render
