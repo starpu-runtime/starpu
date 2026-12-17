@@ -1953,6 +1953,16 @@ When set to 1, display at the end of the execution the maximum memory used by
 StarPU for internal data structures during execution.
 </dd>
 
+<dt>STARPU_USE_ALLOCATION_CACHE</dt>
+<dd>
+\anchor STARPU_USE_ALLOCATION_CACHE
+\addindex __env__STARPU_USE_ALLOCATION_CACHE
+Enable (1) or disable (0) allocation cache. Default value is Enable.
+
+StarPU uses this cache for pieces of data that are allocated and managed
+internally. This does not affect the behavior of starpu_malloc().
+</dd>
+
 <dt>STARPU_BUS_STATS</dt>
 <dd>
 \anchor STARPU_BUS_STATS
