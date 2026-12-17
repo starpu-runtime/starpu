@@ -24,48 +24,48 @@ the following configure options.
 
 <dl>
 
-<dt>--enable-debug</dt>
+<dt><c>-\-enable-debug</c></dt>
 <dd>
 \anchor enable-debug
 \addindex __configure__--enable-debug
 Enable debugging messages.
 </dd>
 
-<dt>--enable-spinlock-check</dt>
+<dt><c>-\-enable-spinlock-check</c></dt>
 <dd>
 \anchor enable-spinlock-check
 \addindex __configure__--enable-spinlock-check
 Enable checking that spinlocks are taken and released properly.
 </dd>
 
-<dt>--enable-fast</dt>
+<dt><c>-\-enable-fast</c></dt>
 <dd>
 \anchor enable-fast
 \addindex __configure__--enable-fast
 Disable assertion checks, which saves computation time.
 </dd>
 
-<dt>--enable-verbose</dt>
+<dt><c>-\-enable-verbose</c></dt>
 <dd>
 \anchor enable-verbose
 \addindex __configure__--enable-verbose
 Increase the verbosity of the debugging messages.  This can be disabled
 at runtime by setting the environment variable \ref STARPU_SILENT to
-any value. <c>--enable-verbose=extra</c> increase even more the verbosity.
+any value. <c>-\-enable-verbose=extra</c> increase even more the verbosity.
 
 \verbatim
 $ STARPU_SILENT=1 ./vector_scal
 \endverbatim
 </dd>
 
-<dt>--enable-coverage</dt>
+<dt><c>-\-enable-coverage</c></dt>
 <dd>
 \anchor enable-coverage
 \addindex __configure__--enable-coverage
 Enable flags for the coverage tool <c>gcov</c>.
 </dd>
 
-<dt>--enable-quick-check</dt>
+<dt><c>-\-enable-quick-check</c></dt>
 <dd>
 \anchor enable-quick-check
 \addindex __configure__--enable-quick-check
@@ -73,21 +73,21 @@ Specify tests and examples should be run on a smaller data set, i.e
 allowing a faster execution time
 </dd>
 
-<dt>--enable-long-check</dt>
+<dt><c>-\-enable-long-check</c></dt>
 <dd>
 \anchor enable-long-check
 \addindex __configure__--enable-long-check
 Enable some exhaustive checks which take a really long time.
 </dd>
 
-<dt>--enable-new-check</dt>
+<dt><c>-\-enable-new-check</c></dt>
 <dd>
 \anchor enable-new-check
 \addindex __configure__--enable-new-check
 Enable new testcases which are known to fail.
 </dd>
 
-<dt>--with-hwloc</dt>
+<dt><c>-\-with-hwloc</c></dt>
 <dd>
 \anchor with-hwloc
 \addindex __configure__--with-hwloc
@@ -95,7 +95,7 @@ Specify <c>hwloc</c> should be used by StarPU. <c>hwloc</c> should be found by t
 means of the tool <c>pkg-config</c>.
 </dd>
 
-<dt>--with-hwloc=<c>prefix</c></dt>
+<dt><c>-\-with-hwloc=prefix</c></dt>
 <dd>
 \anchor with-hwloc-prefix
 \addindex __configure__--with-hwloc-prefix
@@ -103,14 +103,14 @@ Specify <c>hwloc</c> should be used by StarPU. <c>hwloc</c> should be found in t
 directory specified by <c>prefix</c>
 </dd>
 
-<dt>--without-hwloc</dt>
+<dt><c>-\-without-hwloc</c></dt>
 <dd>
 \anchor without-hwloc
 \addindex __configure__--without-hwloc
 Specify <c>hwloc</c> should not be used by StarPU.
 </dd>
 
-<dt>--disable-build-doc</dt>
+<dt><c>-\-disable-build-doc</c></dt>
 <dd>
 \anchor disable-build-doc
 \addindex __configure__--disable-build-doc
@@ -120,7 +120,7 @@ machine which does not have the tools <c>doxygen</c> and <c>latex</c>
 <c>texlive-latex-extra</c>).
 </dd>
 
-<dt>--enable-build-doc-pdf</dt>
+<dt><c>-\-enable-build-doc-pdf</c></dt>
 <dd>
 \anchor enable-build-doc-pdf
 \addindex __configure__--enable-build-doc-pdf
@@ -131,7 +131,7 @@ done on a machine which does have the tools <c>doxygen</c> and <c>latex</c>
 <c>texlive-latex-extra</c>).
 </dd>
 
-<dt>--enable-icc</dt>
+<dt><c>-\-enable-icc</c></dt>
 <dd>
 \anchor enable-icc
 \addindex __configure__--enable-icc
@@ -139,7 +139,7 @@ Enable the compilation of specific ICC examples.
 StarPU itself will not be compiled with ICC unless specified with <c>CC=icc</c>
 </dd>
 
-<dt>--disable-icc</dt>
+<dt><c>-\-disable-icc</c></dt>
 <dd>
 \anchor disable-icc
 \addindex __configure__--disable-icc
@@ -147,7 +147,7 @@ Disable the usage of the ICC compiler. Otherwise, when a ICC compiler
 is found, some specific ICC examples are compiled as explained above.
 </dd>
 
-<dt>--with-check-flags</dt>
+<dt><c>-\-with-check-flags</c></dt>
 <dd>
 \anchor with-check-flags
 \addindex __configure__--with-check-flags
@@ -157,7 +157,7 @@ Specify flags which will be given to C, CXX and Fortran compilers when valid
 </dl>
 
 Additionally, the script <c>configure</c> recognize many variables, which
-can be listed by typing <c>./configure --help</c>. For example,
+can be listed by typing <c>./configure -\-help</c>. For example,
 <c>./configure NVCCFLAGS="-arch sm_20"</c> adds a flag for the compilation of
 CUDA kernels, and <c>NVCC_CC=gcc-5</c> allows to change the C++ compiler
 used by nvcc.
@@ -166,14 +166,14 @@ used by nvcc.
 
 <dl>
 
-<dt>--enable-data-locality-enforce</dt>
+<dt><c>-\-enable-data-locality-enforce</c></dt>
 <dd>
 \anchor enable-data-locality-enforce
 \addindex __configure__--enable-data-locality-enforce
 Enable data locality enforcement when picking up a worker to execute a task. This mechanism is by default disabled.
 </dd>
 
-<dt>--enable-blocking-drivers</dt>
+<dt><c>-\-enable-blocking-drivers</c></dt>
 <dd>
 \anchor enable-blocking-drivers
 \addindex __configure__--enable-blocking-drivers
@@ -182,7 +182,7 @@ reactivity. This option makes StarPU put CPU workers to real sleep when there
 are not enough tasks to compute.
 </dd>
 
-<dt>--enable-worker-callbacks</dt>
+<dt><c>-\-enable-worker-callbacks</c></dt>
 <dd>
 \anchor enable-worker-callbacks
 \addindex __configure__--enable-worker-callbacks
@@ -190,7 +190,7 @@ If blocking drivers are enabled, enable callbacks to notify an external resource
 about workers going to sleep and waking up.
 </dd>
 
-<dt>--enable-maxcpus=<c>count</c></dt>
+<dt><c>-\-enable-maxcpus=count</c></dt>
 <dd>
 \anchor enable-maxcpus
 \addindex __configure__--enable-maxcpus
@@ -203,7 +203,7 @@ used if the running host has a larger number of CPUs than the
 build machine.
 </dd>
 
-<dt>--enable-maxcombinedworkers=<c>count</c></dt>
+<dt><c>-\-enable-maxcombinedworkers=count</c></dt>
 <dd>
 \anchor enable-maxcombinedworkers
 \addindex __configure__--enable-maxcombinedworkers
@@ -216,7 +216,7 @@ binary-tree-shaped topology.
 If the application will not use parallel tasks, this can be set to 0.
 </dd>
 
-<dt>--enable-maxnumanodes=<c>count</c></dt>
+<dt><c>-\-enable-maxnumanodes=count</c></dt>
 <dd>
 \anchor enable-maxnumanodes
 \addindex __configure__--enable-maxnumanodes
@@ -229,14 +229,14 @@ used if the running host has a larger number of NUMA nodes than the
 build machine.
 </dd>
 
-<dt>--disable-cpu</dt>
+<dt><c>-\-disable-cpu</c></dt>
 <dd>
 \anchor disable-cpu
 \addindex __configure__--disable-cpu
 Disable the use of CPUs of the machine. Only GPUs etc. will be used.
 </dd>
 
-<dt>--enable-maxcudadev=<c>count</c></dt>
+<dt><c>-\-enable-maxcudadev=count</c></dt>
 <dd>
 \anchor enable-maxcudadev
 \addindex __configure__--enable-maxcudadev
@@ -244,14 +244,14 @@ Use at most <c>count</c> CUDA devices.  This information is then
 available as the macro ::STARPU_MAXCUDADEVS.
 </dd>
 
-<dt>--disable-cuda</dt>
+<dt><c>-\-disable-cuda</c></dt>
 <dd>
 \anchor disable-cuda
 \addindex __configure__--disable-cuda
 Disable the use of CUDA, even if a valid CUDA installation was detected.
 </dd>
 
-<dt>--with-cuda-dir=<c>prefix</c></dt>
+<dt><c>-\-with-cuda-dir=prefix</c></dt>
 <dd>
 \anchor with-cuda-dir
 \addindex __configure__--with-cuda-dir
@@ -259,7 +259,7 @@ Search for CUDA under <c>prefix</c>, which should notably contain the file
 <c>include/cuda.h</c>.
 </dd>
 
-<dt>--with-cuda-include-dir=<c>dir</c></dt>
+<dt><c>-\-with-cuda-include-dir=dir</c></dt>
 <dd>
 \anchor with-cuda-include-dir
 \addindex __configure__--with-cuda-include-dir
@@ -269,7 +269,7 @@ notably contain the file <c>cuda.h</c>. This defaults to
 \ref with-cuda-dir "--with-cuda-dir".
 </dd>
 
-<dt>--with-cuda-lib-dir=<c>dir</c></dt>
+<dt><c>-\-with-cuda-lib-dir=dir</c></dt>
 <dd>
 \anchor with-cuda-lib-dir
 \addindex __configure__--with-cuda-lib-dir
@@ -279,14 +279,14 @@ the CUDA shared libraries---e.g., <c>libcuda.so</c>.  This defaults to
 \ref with-cuda-dir "--with-cuda-dir".
 </dd>
 
-<dt>--disable-cuda-memcpy-peer</dt>
+<dt><c>-\-disable-cuda-memcpy-peer</c></dt>
 <dd>
 \anchor disable-cuda-memcpy-peer
 \addindex __configure__--disable-cuda-memcpy-peer
 Explicitly disable peer transfers when using CUDA 4.0.
 </dd>
 
-<dt>--enable-maxopencldev=<c>count</c></dt>
+<dt><c>-\-enable-maxopencldev=count</c></dt>
 <dd>
 \anchor enable-maxopencldev
 \addindex __configure__--enable-maxopencldev
@@ -294,14 +294,14 @@ Use at most <c>count</c> OpenCL devices.  This information is then
 available as the macro ::STARPU_MAXOPENCLDEVS.
 </dd>
 
-<dt>--disable-opencl</dt>
+<dt><c>-\-disable-opencl</c></dt>
 <dd>
 \anchor disable-opencl
 \addindex __configure__--disable-opencl
 Disable the use of OpenCL, even if the SDK is detected.
 </dd>
 
-<dt>--with-opencl-dir=<c>prefix</c></dt>
+<dt><c>-\-with-opencl-dir=prefix</c></dt>
 <dd>
 \anchor with-opencl-dir
 \addindex __configure__--with-opencl-dir
@@ -310,7 +310,7 @@ notably contain <c>include/CL/cl.h</c> (or <c>include/OpenCL/cl.h</c>
 on Mac OS).
 </dd>
 
-<dt>--with-opencl-include-dir=<c>dir</c></dt>
+<dt><c>-\-with-opencl-include-dir=dir</c></dt>
 <dd>
 \anchor with-opencl-include-dir
 \addindex __configure__--with-opencl-include-dir
@@ -320,7 +320,7 @@ Search for OpenCL headers under <c>dir</c>, which should notably contain
 \ref with-opencl-dir "--with-opencl-dir".
 </dd>
 
-<dt>--with-opencl-lib-dir=<c>dir</c></dt>
+<dt><c>-\-with-opencl-lib-dir=dir</c></dt>
 <dd>
 \anchor with-opencl-lib-dir
 \addindex __configure__--with-opencl-lib-dir
@@ -330,7 +330,7 @@ contain the OpenCL shared libraries---e.g. <c>libOpenCL.so</c>. This defaults to
 \ref with-opencl-dir "--with-opencl-dir".
 </dd>
 
-<dt>--enable-opencl-simulator</dt>
+<dt><c>-\-enable-opencl-simulator</c></dt>
 <dd>
 \anchor enable-opencl-simulator
 \addindex __configure__--enable-opencl-simulator
@@ -339,7 +339,7 @@ the kernel duration returned by OpenCL profiling information as wallclock time
 instead of the actual measured real time. This requires the SimGrid support.
 </dd>
 
-<dt>--enable-maximplementations=<c>count</c></dt>
+<dt><c>-\-enable-maximplementations=count</c></dt>
 <dd>
 \anchor enable-maximplementations
 \addindex __configure__--enable-maximplementations
@@ -348,7 +348,7 @@ target device.  This information is then available as the
 macro ::STARPU_MAXIMPLEMENTATIONS macro.
 </dd>
 
-<dt>--enable-max-sched-ctxs=<c>count</c></dt>
+<dt><c>-\-enable-max-sched-ctxs=count</c></dt>
 <dd>
 \anchor enable-max-sched-ctxs
 \addindex __configure__--enable-max-sched-ctxs
@@ -357,7 +357,7 @@ This information is then available as the macro
 ::STARPU_NMAX_SCHED_CTXS.
 </dd>
 
-<dt>--disable-asynchronous-copy</dt>
+<dt><c>-\-disable-asynchronous-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-copy
 \addindex __configure__--disable-asynchronous-copy
@@ -367,14 +367,14 @@ fail when copying data asynchronously. When using this implementation,
 it is therefore necessary to disable asynchronous data transfers.
 </dd>
 
-<dt>--disable-asynchronous-cuda-copy</dt>
+<dt><c>-\-disable-asynchronous-cuda-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-cuda-copy
 \addindex __configure__--disable-asynchronous-cuda-copy
 Disable asynchronous copies between CPU and CUDA devices.
 </dd>
 
-<dt>--disable-asynchronous-opencl-copy</dt>
+<dt><c>-\-disable-asynchronous-opencl-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-opencl-copy
 \addindex __configure__--disable-asynchronous-opencl-copy
@@ -384,35 +384,35 @@ fail when copying data asynchronously. When using this implementation,
 it is therefore necessary to disable asynchronous data transfers.
 </dd>
 
-<dt>--disable-asynchronous-hip-copy</dt>
+<dt><c>-\-disable-asynchronous-hip-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-hip-copy
 \addindex __configure__--disable-asynchronous-hip-copy
 Disable asynchronous copies between CPU and HIP devices.
 </dd>
 
-<dt>--disable-asynchronous-mpi-server-client-copy</dt>
+<dt><c>-\-disable-asynchronous-mpi-server-client-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-mpi-server-client-copy
 \addindex __configure__--disable-asynchronous-mpi-server-client-copy
 Disable asynchronous copies between CPU and MPI worker devices.
 </dd>
 
-<dt>--disable-asynchronous-tcpip-server-client-copy</dt>
+<dt><c>-\-disable-asynchronous-tcpip-server-client-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-tcpip-server-client-copy
 \addindex __configure__--disable-asynchronous-mpi-server-client-copy
 Disable asynchronous copies between CPU and MPI worker devices.
 </dd>
 
-<dt>--disable-asynchronous-fpga-copy</dt>
+<dt><c>-\-disable-asynchronous-fpga-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-fpga-copy
 \addindex __configure__--disable-asynchronous-fpga-copy
 Disable asynchronous copies between CPU and Maxeler FPGA devices.
 </dd>
 
-<dt>--enable-maxnodes=<c>count</c></dt>
+<dt><c>-\-enable-maxnodes=count</c></dt>
 <dd>
 \anchor enable-maxnodes
 \addindex __configure__--enable-maxnodes
@@ -421,7 +421,7 @@ the macro ::STARPU_MAXNODES. Reducing it allows to considerably reduce memory
 used by StarPU data structures.
 </dd>
 
-<dt>--with-max-fpga=<c>dir</c></dt>
+<dt><c>-\-with-max-fpga=dir</c></dt>
 <dd>
 \anchor with-max-fpga
 \addindex __configure__--with-max-fpga
@@ -429,7 +429,7 @@ Enable the Maxeler FPGA driver support, and optionally specify the location of
 the Maxeler FPGA library.
 </dd>
 
-<dt>--disable-asynchronous-max-fpga-copy</dt>
+<dt><c>-\-disable-asynchronous-max-fpga-copy</c></dt>
 <dd>
 \anchor disable-asynchronous-max-fpga-copy
 \addindex __configure__--disable-asynchronous-max-fpga-copy
@@ -442,33 +442,33 @@ Disable asynchronous copies between CPU and Maxeler FPGA devices.
 
 <dl>
 
-<dt>--enable-starpupy</dt>
+<dt><c>-\-enable-starpupy</c></dt>
 <dd>
 \anchor enable-starpupy
 \addindex __configure__--enable-starpupy
 Enable the StarPU Python Interface (\ref PythonInterface)
 </dd>
 
-<dt>--enable-python-multi-interpreter</dt>
+<dt><c>-\-enable-python-multi-interpreter</c></dt>
 <dd>
 \anchor enable-python-multi-interpreter
 \addindex __configure__--enable-python-multi-interpreter
 Enable the use of multiple interpreters in the StarPU Python Interface (\ref MultipleInterpreters)
-<dt>--disable-mpi</dt>
+<dt><c>-\-disable-mpi</c></dt>
 <dd>
 \anchor disable-mpi
 \addindex __configure__--disable-mpi
 Disable the build of libstarpumpi. By default, it is enabled when MPI is found.
 </dd>
 
-<dt>--enable-mpi</dt>
+<dt><c>-\-enable-mpi</c></dt>
 <dd>
 \anchor enable-mpi
 \addindex __configure__--enable-mpi
 Enable the build of libstarpumpi. This is necessary when using Simgrid+MPI.
 </dd>
 
-<dt>--with-mpicc=<c>path</c></dt>
+<dt><c>-\-with-mpicc=path</c></dt>
 <dd>
 \anchor with-mpicc
 \addindex __configure__--with-mpicc
@@ -476,7 +476,7 @@ Use the compiler <c>mpicc</c> at <c>path</c>, for StarPU-MPI.
 (\ref MPISupport).
 </dd>
 
-<dt>--enable-mpi-pedantic-isend</dt>
+<dt><c>-\-enable-mpi-pedantic-isend</c></dt>
 <dd>
 \anchor enable-mpi-pedantic-isend
 \addindex __configure__--enable-mpi-pedantic-isend
@@ -489,55 +489,55 @@ concurrent \c MPI_Isend calls accessing the data
 and StarPU does not read from it from tasks during the communication.
 </dd>
 
-<dt>--enable-mpi-server-client</dt>
+<dt><c>-\-enable-mpi-server-client</c></dt>
 <dd>
 \anchor enable-mpi-server-client
 \addindex __configure__--enable-mpi-server-client
 Enable the MPI Server-Client support. By default, it is disabled.
 </dd>
 
-<dt>--enable-mpi-verbose</dt>
+<dt><c>-\-enable-mpi-verbose</c></dt>
 <dd>
 \anchor enable-mpi-verbose
 \addindex __configure__--enable-mpi-verbose
 Increase the verbosity of the MPI debugging messages.  This can be disabled
 at runtime by setting the environment variable \ref STARPU_SILENT to
-any value. <c>--enable-mpi-verbose=extra</c> increase even more the verbosity.
+any value. <c>-\-enable-mpi-verbose=extra</c> increase even more the verbosity.
 
 \verbatim
 $ STARPU_SILENT=1 mpirun -np 2 ./insert_task
 \endverbatim
 </dd>
 
-<dt>--enable-mpi-ft</dt>
+<dt><c>-\-enable-mpi-ft</c></dt>
 <dd>
 \anchor enable-mpi-ft
 \addindex __configure__--enable-mpi-ft
 Enable the MPI checkpoint mechanism. See \ref API_MPI_FT_Support
 </dd>
 
-<dt>--enable-mpi-ft-stats</dt>
+<dt><c>-\-enable-mpi-ft-stats</c></dt>
 <dd>
 \anchor enable-mpi-ft-stats
 \addindex __configure__--enable-mpi-ft-stats
 Enable the statistics for the MPI checkpoint mechanism. See \ref API_MPI_FT_Support
 </dd>
 
-<dt>--enable-tcpip-server-client</dt>
+<dt><c>-\-enable-tcpip-server-client</c></dt>
 <dd>
 \anchor enable-tcpip-server-client
 \addindex __configure__--enable-mpi-server-client
 Enable the TCP/IP Server-Client support (\ref TCPIPSupport). By default, it is disabled.
 </dd>
 
-<dt>--enable-nmad</dt>
+<dt><c>-\-enable-nmad</c></dt>
 <dd>
 \anchor enable-nmad
 \addindex __configure__--enable-nmad
 Enable the NewMadeleine implementation for StarPU-MPI. See \ref Nmad for more details.
 </dd>
 
-<dt>--disable-fortran</dt>
+<dt><c>-\-disable-fortran</c></dt>
 <dd>
 \anchor disable-fortran
 \addindex __configure__--disable-fortran
@@ -545,7 +545,7 @@ Disable the fortran extension. By default, it is enabled when a
 fortran compiler is found.
 </dd>
 
-<dt>--disable-socl</dt>
+<dt><c>-\-disable-socl</c></dt>
 <dd>
 \anchor disable-socl
 \addindex __configure__--disable-socl
@@ -553,41 +553,41 @@ Disable the SOCL extension (\ref SOCLOpenclExtensions).  By
 default, it is enabled when an OpenCL implementation is found.
 </dd>
 
-<dt>--enable-starpu-openmp</dt>
+<dt><c>-\-enable-starpu-openmp</c></dt>
 <dd>
 \anchor enable-starpu-openmp
 \addindex __configure__--enable-starpu-openmp
 Enable StarPU OpenMP Support (\ref OpenMPRuntimeSupport)
 </dd>
 
-<dt>--enable-openmp-llvm</dt>
+<dt><c>-\-enable-openmp-llvm</c></dt>
 <dd>
 \anchor enable-openmp-llvm
 \addindex __configure__--enable-openmp-llvm
 Enable LLVM OpenMP Support (\ref OMPLLVM)
 </dd>
 
-<dt>--enable-recursive-tasks</dt>
+<dt><c>-\-enable-recursive-tasks</c></dt>
 <dd>
 \anchor enable-recursive-tasks
 \addindex __configure__--enable-recursive-tasks
 Enable recursive tasks support (\ref RecursiveTasks)
 
-<dt>--enable-parallel-worker</dt>
+<dt><c>-\-enable-parallel-worker</c></dt>
 <dd>
 \anchor enable-parallel-worker
 \addindex __configure__--enable-parallel-worker
 Enable parallel worker support (\ref ParallelWorker)
 </dd>
 
-<dt>--enable-eclipse-plugin</dt>
+<dt><c>-\-enable-eclipse-plugin</c></dt>
 <dd>
 \anchor enable-eclipse-plugin
 \addindex __configure__--enable-eclipse-plugin
 Enable the StarPU Eclipse Plugin. See \ref EclipsePlugin to know how to install Eclipse.
 </dd>
 
-<dt>--enable-taskstubs</dt>
+<dt><c>-\-enable-taskstubs</c></dt>
 <dd>
 \anchor enable-taskstubs
 \addindex __configure__--enable-taskstubs
@@ -600,21 +600,21 @@ Enable the tracing and profiling with APEX. See \ref APEX for more details.
 
 <dl>
 
-<dt>--enable-perf-debug</dt>
+<dt><c>-\-enable-perf-debug</c></dt>
 <dd>
 \anchor enable-perf-debug
 \addindex __configure__--enable-perf-debug
 Enable performance debugging through gprof.
 </dd>
 
-<dt>--enable-model-debug</dt>
+<dt><c>-\-enable-model-debug</c></dt>
 <dd>
 \anchor enable-model-debug
 \addindex __configure__--enable-model-debug
 Enable performance model debugging.
 </dd>
 
-<dt>--enable-fxt-lock</dt>
+<dt><c>-\-enable-fxt-lock</c></dt>
 <dd>
 \anchor enable-fxt-lock
 \addindex __configure__--enable-fxt-lock
@@ -622,7 +622,7 @@ Enable additional trace events which describes locks behaviour. This is however
 extremely heavy and should only be enabled when debugging insides of StarPU.
 </dd>
 
-<dt>--enable-maxbuffers</dt>
+<dt><c>-\-enable-maxbuffers</c></dt>
 <dd>
 \anchor enable-maxbuffers
 \addindex __configure__--enable-maxbuffers
@@ -630,7 +630,7 @@ Define the maximum number of buffers that tasks will be able to take
 as parameters, then available as the macro ::STARPU_NMAXBUFS.
 </dd>
 
-<dt>--enable-fxt-max-files=<c>count</c></dt>
+<dt><c>-\-enable-fxt-max-files=count</c></dt>
 <dd>
 \anchor enable-fxt-max-files
 \addindex __configure__--enable-fxt-max-files
@@ -639,7 +639,7 @@ the macro ::STARPU_FXT_MAX_FILES.  This information is used by FxT tools when co
 Default value is 64.
 </dd>
 
-<dt>--enable-opengl-render</dt>
+<dt><c>-\-enable-opengl-render</c></dt>
 <dd>
 \anchor enable-opengl-render
 \addindex __configure__--enable-opengl-render
@@ -647,7 +647,7 @@ Enable the use of OpenGL for the rendering of some examples.
 // TODO: rather default to enabled when detected
 </dd>
 
-<dt>--enable-blas-lib=<c>prefix</c></dt>
+<dt><c>-\-enable-blas-lib=prefix</c></dt>
 <dd>
 \anchor enable-blas-lib
 \addindex __configure__--enable-blas-lib
@@ -659,42 +659,42 @@ Specify the blas library to be used by some of the examples. Libraries available
 - \c mkl: use MKL library (you may need to set specific \c CFLAGS and \c LDFLAGS with --with-mkl-cflags and --with-mkl-ldflags)
 </dd>
 
-<dt>--enable-leveldb</dt>
+<dt><c>-\-enable-leveldb</c></dt>
 <dd>
 \anchor enable-leveldb
 \addindex __configure__--enable-leveldb
 Enable linking with LevelDB if available
 </dd>
 
-<dt>--enable-hdf5</dt>
+<dt><c>-\-enable-hdf5</c></dt>
 <dd>
 \anchor enable-hdf5
 \addindex __configure__--enable-hdf5
 Enable building HDF5 support.
 </dd>
 
-<dt>--with-hdf5-include-dir=<c>path</c></dt>
+<dt><c>-\-with-hdf5-include-dir=path</c></dt>
 <dd>
 \anchor with-hdf5-include-dir
 \addindex __configure__--with-hdf5-include-dir
 Specify the directory where is stored the header file \c hdf5.h.
 </dd>
 
-<dt>--with-hdf5-lib-dir=<c>path</c></dt>
+<dt><c>-\-with-hdf5-lib-dir=path</c></dt>
 <dd>
 \anchor with-hdf5-lib-dir
 \addindex __configure__--with-hdf5-lib-dir
 Specify the directory where is stored the library \c hdf5.
 </dd>
 
-<dt>--disable-starpufft</dt>
+<dt><c>-\-disable-starpufft</c></dt>
 <dd>
 \anchor disable-starpufft
 \addindex __configure__--disable-starpufft
 Disable the build of libstarpufft, even if <c>fftw</c> or <c>cuFFT</c> is available.
 </dd>
 
-<dt>--enable-starpufft-examples</dt>
+<dt><c>-\-enable-starpufft-examples</c></dt>
 <dd>
 \anchor enable-starpufft-examples
 \addindex __configure__--enable-starpufft-examples
@@ -702,7 +702,7 @@ Enable the compilation and the execution of the libstarpufft examples.
 By default, they are neither compiled nor checked.
 </dd>
 
-<dt>--with-fxt=<c>prefix</c></dt>
+<dt><c>-\-with-fxt=prefix</c></dt>
 <dd>
 \anchor with-fxt
 \addindex __configure__--with-fxt
@@ -713,14 +713,14 @@ traces of scheduling events, which can then be rendered them using ViTE
 notably contain <c>include/fxt/fxt.h</c>.
 </dd>
 
-<dt>--enable-poti</dt>
+<dt><c>-\-enable-poti</c></dt>
 <dd>
 \anchor enable-poti
 \addindex __configure__--enable-poti
 Use [Poti library](https://github.com/schnorr/poti) to generate Paje traces.
 </dd>
 
-<dt>--with-perf-model-dir=<c>dir</c></dt>
+<dt><c>-\-with-perf-model-dir=dir</c></dt>
 <dd>
 \anchor with-perf-model-dir
 \addindex __configure__--with-perf-model-dir
@@ -728,7 +728,7 @@ Store performance models under <c>dir</c>, instead of the current user's
 home.
 </dd>
 
-<dt>--with-goto-dir=<c>prefix</c></dt>
+<dt><c>-\-with-goto-dir=prefix</c></dt>
 <dd>
 \anchor with-goto-dir
 \addindex __configure__--with-goto-dir
@@ -736,7 +736,7 @@ Search for GotoBLAS under <c>prefix</c>, which should notably contain
 <c>libgoto.so</c> or <c>libgoto2.so</c>.
 </dd>
 
-<dt>--with-atlas-dir=<c>prefix</c></dt>
+<dt><c>-\-with-atlas-dir=prefix</c></dt>
 <dd>
 \anchor with-atlas-dir
 \addindex __configure__--with-atlas-dir
@@ -744,14 +744,14 @@ Search for ATLAS under <c>prefix</c>, which should notably contain
 <c>include/cblas.h</c>.
 </dd>
 
-<dt>--with-mkl-cflags=<c>cflags</c></dt>
+<dt><c>-\-with-mkl-cflags=cflags</c></dt>
 <dd>
 \anchor with-mkl-cflags
 \addindex __configure__--with-mkl-cflags
 Use <c>cflags</c> to compile code that uses the MKL library.
 </dd>
 
-<dt>--with-mkl-ldflags=<c>ldflags</c></dt>
+<dt><c>-\-with-mkl-ldflags=ldflags</c></dt>
 <dd>
 \anchor with-mkl-ldflags
 \addindex __configure__--with-mkl-ldflags
@@ -761,28 +761,28 @@ that the MKL website
 provides a script to determine the linking flags.
 </dd>
 
-<dt>--disable-glpk</dt>
+<dt><c>-\-disable-glpk</c></dt>
 <dd>
 \anchor disable-glpk
 \addindex __configure__--disable-glpk
 Disable the use of \c libglpk for computing area bounds.
 </dd>
 
-<dt>--disable-build-tests</dt>
+<dt><c>-\-disable-build-tests</c></dt>
 <dd>
 \anchor disable-build-tests
 \addindex __configure__--disable-build-tests
 Disable the build of tests.
 </dd>
 
-<dt>--disable-build-examples</dt>
+<dt><c>-\-disable-build-examples</c></dt>
 <dd>
 \anchor disable-build-examples
 \addindex __configure__--disable-build-examples
 Disable the build of examples.
 </dd>
 
-<dt>--enable-sc-hypervisor</dt>
+<dt><c>-\-enable-sc-hypervisor</c></dt>
 <dd>
 \anchor enable-sc-hypervisor
 \addindex __configure__--enable-sc-hypervisor
@@ -790,14 +790,14 @@ Enable the Scheduling Context Hypervisor plugin (\ref SchedulingContextHyperviso
 By default, it is disabled.
 </dd>
 
-<dt>--enable-memory-stats</dt>
+<dt><c>-\-enable-memory-stats</c></dt>
 <dd>
 \anchor enable-memory-stats
 \addindex __configure__--enable-memory-stats
 Enable memory statistics (\ref MemoryFeedback).
 </dd>
 
-<dt>--enable-simgrid</dt>
+<dt><c>-\-enable-simgrid</c></dt>
 <dd>
 \anchor enable-simgrid
 \addindex __configure__--enable-simgrid
@@ -814,7 +814,7 @@ export SIMGRID_LIBS="-L/usr/local/simgrid/lib -lsimgrid"
 
 </dd>
 
-<dt>--with-simgrid-dir</dt>
+<dt><c>-\-with-simgrid-dir</c></dt>
 <dd>
 \anchor with-simgrid-dir
 \addindex __configure__--with-simgrid-dir
@@ -822,7 +822,7 @@ Similar to the option \ref enable-simgrid "--enable-simgrid" but also
 allows to specify the location to the SimGrid library.
 </dd>
 
-<dt>--with-simgrid-include-dir</dt>
+<dt><c>-\-with-simgrid-include-dir</c></dt>
 <dd>
 \anchor with-simgrid-include-dir
 \addindex __configure__--with-simgrid-include-dir
@@ -830,7 +830,7 @@ Similar to the option \ref enable-simgrid "--enable-simgrid" but also
 allows to specify the location to the SimGrid include directory.
 </dd>
 
-<dt>--with-simgrid-lib-dir</dt>
+<dt><c>-\-with-simgrid-lib-dir</c></dt>
 <dd>
 \anchor with-simgrid-lib-dir
 \addindex __configure__--with-simgrid-lib-dir
@@ -838,14 +838,14 @@ Similar to the option \ref enable-simgrid "--enable-simgrid" but also
 allows to specify the location to the SimGrid lib directory.
 </dd>
 
-<dt>--with-smpirun=<c>path</c></dt>
+<dt><c>-\-with-smpirun=path</c></dt>
 <dd>
 \anchor with-smpirun
 \addindex __configure__--with-smpirun
 Use the smpirun at <c>path</c>
 </dd>
 
-<dt>--enable-simgrid-mc</dt>
+<dt><c>-\-enable-simgrid-mc</c></dt>
 <dd>
 \anchor enable-simgrid-mc
 \addindex __configure__--enable-simgrid-mc
@@ -853,7 +853,7 @@ Enable the Model Checker in simulation of execution in SimGrid, to allow
 exploring various execution paths.
 </dd>
 
-<dt>--enable-calibration-heuristic</dt>
+<dt><c>-\-enable-calibration-heuristic</c></dt>
 <dd>
 \anchor enable-calibration-heuristic
 \addindex __configure__--enable-calibration-heuristic
@@ -863,14 +863,14 @@ of this parameter must be in [0..100]. The default value of
 this parameter is 10. Experimental.
 </dd>
 
-<dt>--enable-mlr</dt>
+<dt><c>-\-enable-mlr</c></dt>
 <dd>
 \anchor enable-mlr
 \addindex __configure__--enable-mlr
 Allow to enable multiple linear regression models (see \ref PerformanceModelExample)
 </dd>
 
-<dt>--enable-mlr-system-blas</dt>
+<dt><c>-\-enable-mlr-system-blas</c></dt>
 <dd>
 \anchor enable-mlr-system-blas
 \addindex __configure__--enable-mlr-system-blas
@@ -878,14 +878,14 @@ Allow to make multiple linear regression models use the system-provided BLAS for
 (see \ref PerformanceModelExample)
 </dd>
 
-<dt>--enable-nosv</dt>
+<dt><c>-\-enable-nosv</c></dt>
 <dd>
 \anchor enable-nosv
 \addindex __configure__--enable-nosv
 Enable support for nOS-V hypervision (see \ref InteroperabilitySupport)
 </dd>
 
-<dt>--enable-energyreader</dt>
+<dt><c>-\-enable-energyreader</c></dt>
 <dd>
 \anchor enable-energyreader
 \addindex __configure__--enable-energyreader
